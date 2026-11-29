@@ -5802,3 +5802,26 @@ window.ivcHello=function(){var h=new Date().getHours();return (h>=18||h<5)?'Bons
 }
 </style>
 
+<style id="ivc-target-fix">
+/* Une vue ne s'affiche que si elle porte .is-open ; :target seul ne suffit plus (il reste périmé après history.replaceState) */
+.ivc-view:target:not(.is-open){display:none!important}
+body:not(.ivc-view-active):has(.ivc-view:target:not(.is-open)){overflow:auto}
+</style>
+<script id="ivc-target-fix-js">
+/* Après déconnexion ou « Retour à l'accueil » : force la sortie de toute vue et efface le fragment périmé */
+(function(){
+  var go=window.ivcGoHome;
+  if(typeof go!=='function')return;
+  window.ivcGoHome=function(){
+    go.apply(this,arguments);
+    document.querySelectorAll('.ivc-view.is-open').forEach(function(v){v.classList.remove('is-open')});
+    document.body.classList.remove('ivc-view-active');
+    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+    window.scrollTo(0,0);
+  };
+})();
+</script>
+<style id="ivc-lang-color-fix">
+#menu .ivc-lang-list button{color:#263238!important}
+#menu .ivc-lang-list button[aria-pressed="true"]{color:#fff!important}
+</style>
