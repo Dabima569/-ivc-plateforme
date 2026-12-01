@@ -926,8 +926,8 @@ function payments(){
   var sm=function(f){return P.filter(f).reduce(function(a,p){return a+Number(p.amount)},0)},cnt=function(f){return P.filter(f).length};
   var paid=function(p){return p.payment_status==="paid"},wait=function(p){return p.payment_status==="pending"||p.payment_status==="processing"},ref=function(p){return p.payment_status==="refunded"};
   var gap=function(p){var o=st[p.purchase_id];return paid(p)&&o==="pending"?"Écart : payé, commande non confirmée":paid(p)&&o==="cancelled"?"Remboursement à vérifier":ref(p)?"Remboursé":wait(p)?"À confirmer":p.payment_status==="paid"?"Rapproché":"Aucune action"};
-  SUB=P.length+" transaction(s) · fournisseur : CinetPay";
-  tbl("Paiements & finances",["Date","Client","Méthode","Montant","Statut","Référence","Rapprochement"],P.map(function(p){var g=gap(p);return[F(p.created_at),esc(nm[p.buyer_id]||"Client"),esc(PM[p.payment_method]||p.payment_method),fm(Number(p.amount))+" FCFA",'<span class="tg'+(wait(p)?" w":p.payment_status==="failed"||p.payment_status==="cancelled"?" x":"")+'">'+(PS[p.payment_status]||p.payment_status)+'</span>',esc(p.provider_reference||"—"),'<span class="tg'+(g.indexOf("Écart")===0||g.indexOf("Remboursement")===0?" x":g==="À confirmer"?" w":"")+'">'+g+'</span>']}),'<button class="b2" data-a="x-csvpay">Exporter CSV</button>');
+  SUB=P.length+" transaction(s) · fournisseur : CinetPay · références SIM- = paiements simulés";
+  tbl("Paiements & finances",["Date","Client","Méthode","Montant","Statut","Référence","Rapprochement"],P.map(function(p){var g=gap(p);return[F(p.created_at),esc(nm[p.buyer_id]||"Client"),esc(PM[p.payment_method]||p.payment_method),fm(Number(p.amount))+" FCFA",'<span class="tg'+(wait(p)?" w":p.payment_status==="failed"||p.payment_status==="cancelled"?" x":"")+'">'+(PS[p.payment_status]||p.payment_status)+'</span>',esc(p.provider_reference||"—")+(/^SIM-/.test(p.provider_reference||"")?' <span class="tg w">Simulation</span>':""),'<span class="tg'+(g.indexOf("Écart")===0||g.indexOf("Remboursement")===0?" x":g==="À confirmer"?" w":"")+'">'+g+'</span>']}),'<button class="b2" data-a="x-csvpay">Exporter CSV</button>');
   var h=app.querySelector(".hd");if(h)h.insertAdjacentHTML("afterend",grid([kp("Encaissé",fm(sm(paid))+" FCFA",cnt(paid)+" paiement(s)"),kp("En attente",cnt(wait),fm(sm(wait))+" FCFA"),kp("Échoués ou annulés",cnt(function(p){return p.payment_status==="failed"||p.payment_status==="cancelled"})),kp("Remboursés",cnt(ref),fm(sm(ref))+" FCFA")]).replace('class="grid stats"','class="grid stats" style="margin-bottom:14px"'));
   window._ivcPay=P;
  });
@@ -967,7 +967,21 @@ function stockPanel(){
   var P=r.data||[],out=P.filter(function(p){return p.stock_quantity===0}),low=P.filter(function(p){return p.stock_quantity>0&&p.stock_quantity<=p.low_stock_threshold});
   b.innerHTML='<div class="ph"><h2>Stocks et traitement</h2></div><p style="padding:0 16px 8px">Le traitement quotidien des commandes revient au responsable boutique.</p>'+(out.concat(low).slice(0,8).map(function(p){return'<div class="li"><span>'+esc(p.name)+'</span><span class="tg '+(p.stock_quantity===0?"x":"w")+'">'+(p.stock_quantity===0?"Rupture":"Stock faible : "+p.stock_quantity)+'</span></div>'}).join("")||'<p style="padding:0 16px 14px">'+P.length+' produit(s) : aucune rupture ni stock faible.</p>')});
 }
-view=function(){if(cur==="staff")return staff();if(cur==="vetagrees")return vetAgrees();if(cur==="pay")return payments();if(cur==="roles")return roles();if(cur==="sec")return secure();var r=_view();if(cur==="dash")alerts();if(cur==="boutique")stockPanel();return r};
+
+function simPanel(){var q=$("#lgq");var host=q?q.closest(".pn"):null;if(!host)return;var box=document.createElement("div");box.className="pn";box.id="ivc-sim";box.style.marginBottom="14px";box.innerHTML='<div class="ph"><h2>Simulation de paiement</h2></div><p style="padding:0 16px 14px">Chargement…</p>';host.parentNode.insertBefore(box,host);
+ ivcClient.rpc("ivc_payment_simulation_enabled").then(function(r){var on=r.data===true;box.innerHTML='<div class="ph"><h2>Simulation de paiement</h2></div><div class="li"><span>'+(on?"Activée : tout client connecté peut marquer sa propre commande comme payée (références SIM-). À désactiver avant la mise en production.":"Désactivée : les commandes restent en attente jusqu’à la confirmation réelle du paiement.")+'</span><span class="tg '+(on?"w":"")+'">'+(on?"Active":"Inactive")+'</span></div><p style="padding:8px 16px 14px"><button class="'+(on?"b1":"b2")+'" data-a="x-simtoggle" data-on="'+(on?1:0)+'">'+(on?"Désactiver la simulation":"Activer la simulation")+'</button></p>'})}
+var OSN=null;
+function ordDiff(){var n={};OR.forEach(function(o){n[o.id]=o.raw.status});if(!OSN){OSN=n;return}
+ var go=function(){var b=document.querySelector('[data-v="boutique"]');if(b)b.click()};
+ OR.forEach(function(o){var old=OSN[o.id],s=o.raw.status;
+  if(old===undefined)ivcAlert({icon:"🛍️",title:"Nouvelle commande",text:o.who+" · "+fm(o.amt)+" FCFA",label:"Voir",fn:go,sticky:true,tag:"o"+o.id});
+  else if(old!==s&&s==="confirmed")ivcAlert({icon:"💳",title:"Paiement reçu",text:o.who+" · "+fm(o.amt)+" FCFA",label:"Voir",fn:go,tag:"o"+o.id});
+  else if(old!==s&&s==="cancelled")ivcAlert({icon:"⚠️",title:"Commande annulée",text:o.who+" · "+fm(o.amt)+" FCFA",label:"Voir",fn:go,tag:"o"+o.id})});OSN=n}
+var _la=ivcLoadAdminData;ivcLoadAdminData=async function(){var r=await _la.apply(this,arguments);try{ordDiff()}catch(e){}return r};
+var _sub=null,_tk=0;setInterval(function(){if(typeof ivcUser==="undefined"||!ivcUser||typeof ivcClient==="undefined"||!ivcClient){_sub=null;return}
+ if(!_sub||_sub.u!==ivcUser.id)_sub={u:ivcUser.id,c:ivcClient.channel("ivc-admin-orders-"+ivcUser.id).on("postgres_changes",{event:"*",schema:"public",table:"purchases"},function(){ivcLoadAdminData().catch(function(){})}).subscribe()};
+ if(!document.hidden&&++_tk%15===0)ivcLoadAdminData().catch(function(){})},3000);
+view=function(){if(cur==="staff")return staff();if(cur==="vetagrees")return vetAgrees();if(cur==="pay")return payments();if(cur==="roles")return roles();if(cur==="sec")return secure();var r=_view();if(cur==="dash")alerts();if(cur==="boutique")stockPanel();if(cur==="sec")simPanel();return r};
 async function rpc(n,p,m){var r=await ivcClient.rpc(n,p);if(r.error){toast(r.error.message);return}toast(m);await ivcLoadAdminData()}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-a^='x-']");if(!t)return;e.preventDefault();var a=t.dataset.a,u=U[+t.dataset.i];
  if(a==="x-unsusp"&&u&&confirm("Réactiver le compte de "+u[0]+" ?"))rpc("ivc_set_profile_suspension",{p_profile_id:u[4],p_is_suspended:false},u[0]+" réactivé");
@@ -975,10 +989,47 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-a^='
  else if(a==="x-refuse"&&u&&confirm("Refuser la candidature de "+u[0]+" ?"))rpc("ivc_verify_veterinarian",{p_professional_id:u[4],p_is_verified:false},"Candidature de "+u[0]+" refusée");
  else if(a==="x-newstaff")modal('<h3>Créer un compte du personnel</h3><div class="fd">Nom et prénom<input id="xs-n" autocomplete="off"></div><div class="fd">Adresse e-mail professionnelle<input id="xs-e" type="email" autocomplete="off"></div><div class="fd">Rôle<select id="xs-r"><option value="responsable_boutique">Responsable boutique</option></select></div><div class="fd">Numéro de téléphone<input id="xs-t" type="tel" autocomplete="off"></div><p><small>Le responsable reçoit une invitation par e-mail pour définir son mot de passe.</small></p><div class="ac"><button class="b2" data-a="close">Annuler</button><button class="b1" data-a="x-savestaff">Créer et inviter</button></div>');
  else if(a==="x-savestaff"){var n=$("#xs-n").value.trim(),em=$("#xs-e").value.trim();if(!n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast("Nom et e-mail valides requis.");t.disabled=true;ivcClient.functions.invoke("ivc-create-staff",{body:{full_name:n,email:em,role:$("#xs-r").value,phone:$("#xs-t").value.trim(),redirect_to:/^https:/.test(location.href)?new URL("boutique.html",location.href).href:undefined}}).then(async function(r){t.disabled=false;var err=r.error&&(r.data&&r.data.error||r.error.message)||r.data&&r.data.error;if(err){toast(err);return}close();toast("Invitation envoyée à "+em);await ivcLoadAdminData()})}
+ else if(a==="x-simtoggle"){var on=t.dataset.on==="1";if(confirm(on?"Désactiver la simulation de paiement ?":"Activer la simulation de paiement ? Tout client connecté pourra marquer sa commande comme payée."))ivcClient.rpc("ivc_admin_set_payment_simulation",{p_enabled:!on}).then(function(r){if(r.error){toast(r.error.message);return}toast(on?"Simulation désactivée":"Simulation activée");view()})}
  else if(a==="x-setrole")modal('<h3>Attribuer un rôle</h3><div class="fd">Compte<select id="xr-u">'+U.map(function(x,i){return x[4]!==(ivcUser&&ivcUser.id)?'<option value="'+i+'">'+esc(x[0])+" · "+esc(ROLES[x[8]]||x[8]||"client")+"</option>":""}).join("")+'</select></div><div class="fd">Nouveau rôle<select id="xr-r">'+Object.keys(ROLES).filter(function(k){return k!=="admin"}).map(function(k){return'<option value="'+k+'">'+ROLES[k]+"</option>"}).join("")+'</select></div><div class="ac"><button class="b2" data-a="close">Annuler</button><button class="b1" data-a="x-saverole">Confirmer</button></div>');
  else if(a==="x-saverole"){var v=U[+$("#xr-u").value],ro=$("#xr-r").value;if(v&&confirm("Attribuer le rôle « "+ROLES[ro]+" » à "+v[0]+" ? Opération sensible journalisée.")){close();rpc("ivc_admin_set_profile_role",{p_profile_id:v[4],p_role:ro},"Rôle attribué à "+v[0])}}
  else if(a==="x-csvpay"){var l=[["Référence","Commande","Méthode","Montant FCFA","Date","Statut"].join(";")].concat((window._ivcPay||[]).map(function(o){return[o.provider_reference||o.id,o.purchase_id,o.payment_method,o.amount,F(o.created_at),o.payment_status].map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(";")}));var b=new Blob(["\ufeff"+l.join("\n")],{type:"text/csv"}),k=document.createElement("a");k.href=URL.createObjectURL(b);k.download="paiements-ivc.csv";k.click()}
 });
+})();
+</script>
+<script id="ivc-alerts-module">
+(function(){
+if(window.ivcAlert)return;
+var st=document.createElement("style");
+st.textContent="#ivc-alerts{position:fixed;z-index:1000;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;display:flex;flex-direction:column;gap:8px;width:min(390px,calc(100vw - 24px));pointer-events:none}"+
+".ivca{pointer-events:auto;display:flex;gap:10px;align-items:center;background:var(--card,var(--white,#fff));color:var(--ink,#12261c);border-left:5px solid #20ad61;border-radius:12px;padding:11px 12px;box-shadow:0 14px 38px rgba(0,0,0,.3);animation:ivcaIn .4s cubic-bezier(.2,.9,.3,1.15)}"+
+".ivca-i{font-size:26px;line-height:1;flex:none}.ivca-t{flex:1;min-width:0}.ivca-t b{display:block;font-size:14px}.ivca-t small{display:block;font-size:12px;color:var(--mut,var(--muted,#617268));overflow-wrap:anywhere}"+
+".ivca-go{flex:none;border:0;border-radius:9px;background:#20ad61;color:#fff;font:inherit;font-weight:700;font-size:12px;padding:8px 11px;cursor:pointer}.ivca-x{flex:none;border:0;background:none;color:inherit;opacity:.55;font-size:15px;cursor:pointer;padding:4px}"+
+".ivca-go:focus-visible,.ivca-x:focus-visible,#ivca-mute:focus-visible{outline:3px solid #7bd79e;outline-offset:2px}"+
+"#ivca-mute{position:fixed;z-index:1000;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:40px;height:40px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:var(--card,var(--white,#fff));color:inherit;font-size:18px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}"+
+"@keyframes ivcaIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.ivca{animation:none}}";
+document.head.appendChild(st);
+var box=document.createElement("div");box.id="ivc-alerts";box.setAttribute("aria-live","assertive");document.body.appendChild(box);
+var ac=null,unread=0,base=document.title,mute=false;
+try{mute=localStorage.getItem("ivc_alert_mute")==="1"}catch(e){}
+var mb=document.createElement("button");mb.id="ivca-mute";mb.type="button";document.body.appendChild(mb);
+function paint(){mb.textContent=mute?"🔕":"🔔";mb.title=mb.ariaLabel=mute?"Activer le son des alertes":"Couper le son des alertes"}paint();
+mb.onclick=function(){mute=!mute;try{localStorage.setItem("ivc_alert_mute",mute?"1":"0")}catch(e){}paint()};
+function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}
+["pointerdown","keydown"].forEach(function(e){addEventListener(e,unlock,{once:true,passive:true})});
+function chime(){if(mute||!ac)return;try{[[880,0],[1175,.17]].forEach(function(n){var t=ac.currentTime+n[1],o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.4)})}catch(e){}}
+window.ivcAlert=function(o){
+ if(o.tag){var old=box.querySelector('[data-tag="'+o.tag+'"]');if(old)old.remove()}
+ var el=document.createElement("div");el.className="ivca";if(o.tag)el.dataset.tag=o.tag;el.setAttribute("role","alert");
+ el.innerHTML='<span class="ivca-i"></span><div class="ivca-t"><b></b><small></small></div>'+(o.label?'<button type="button" class="ivca-go"></button>':"")+'<button type="button" class="ivca-x" aria-label="Fermer">✕</button>';
+ el.querySelector(".ivca-i").textContent=o.icon||"🔔";el.querySelector("b").textContent=o.title;el.querySelector("small").textContent=o.text||"";
+ if(o.label){var g=el.querySelector(".ivca-go");g.textContent=o.label;g.onclick=function(){el.remove();if(o.fn)o.fn()}}
+ el.querySelector(".ivca-x").onclick=function(){el.remove()};
+ box.prepend(el);while(box.children.length>4)box.lastChild.remove();
+ if(!o.sticky)setTimeout(function(){el.remove()},12000);
+ chime();try{if(navigator.vibrate)navigator.vibrate([180,80,180])}catch(e){}
+ if(document.hidden){unread++;document.title="("+unread+") "+base;try{if("Notification" in window&&Notification.permission==="granted")new Notification(o.title,{body:o.text||""})}catch(e){}}
+};
+document.addEventListener("visibilitychange",function(){if(!document.hidden){unread=0;document.title=base}});
 })();
 </script>
 </body></html>
