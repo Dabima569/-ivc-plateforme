@@ -5101,6 +5101,32 @@ body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:n
 #sh-mini .sh-ms{display:flex;justify-content:space-between;font-size:14px}
 @media(min-width:1000px){#sh-mini{left:auto;right:20px;bottom:20px;width:380px}}
 </style>
+<script id="ivc-orders-lib">
+/* Commandes de test : stockées dans ce navigateur, lues par l'administration et l'espace responsable boutique */
+(function(){var K='ivc_orders_v1';
+function rd(){try{return JSON.parse(localStorage.getItem(K)||'[]')||[]}catch(e){return[]}}
+function wr(a){try{localStorage.setItem(K,JSON.stringify(a))}catch(e){}}
+window.ivcOrders={key:K,list:rd,
+ add:function(o){var a=rd();a.unshift(o);wr(a);return o},
+ setStatus:function(id,st,by){var a=rd(),o=a.filter(function(x){return x.id===id})[0];if(!o)return null;o.status=st;(o.history=o.history||[]).push({status:st,at:new Date().toISOString(),by:by||''});wr(a);return o},
+ clear:function(){wr([])}};})();
+</script>
+<style id="ivc-shop-final">
+#sh .sh-bar{position:sticky!important;top:var(--vb,64px)!important;z-index:15;display:flex!important;align-items:center;gap:0!important;margin:0!important;padding:8px 10px!important;border-radius:0!important;background:#053d23!important;box-shadow:0 2px 8px rgba(0,0,0,.18)!important}
+#sh .sh-bar input{flex:1;min-width:0;height:44px;box-sizing:border-box;border:0!important;border-radius:10px 0 0 10px!important;background:#fff!important;padding:0 12px!important;font-size:16px}
+#sh .sh-sbtn{flex:none;width:48px;height:44px;border:0;border-radius:0 10px 10px 0;background:#fbbf24;color:#1f2937;display:grid;place-items:center;padding:0;cursor:pointer}
+#sh .sh-acc,#sh .sh-cartbtn{flex:none;width:44px!important;height:44px!important;margin-left:6px!important;border:0;border-radius:10px;background:transparent!important;color:#fff!important;display:grid;place-items:center;padding:0;cursor:pointer;position:relative}
+#sh .sh-cartbtn b{position:absolute;top:2px;right:0;min-width:18px;height:18px;border-radius:9px;background:#fbbf24;color:#1f2937;font-size:11px;display:grid;place-items:center;padding:0 4px}
+#sh .sh-cartbtn b:empty{display:none}
+body .sh-fbar[hidden]{display:none!important}
+body .sh-fbar{left:12px!important;right:auto!important;width:auto!important;max-width:calc(100% - 100px)!important;padding:10px 16px!important;border-radius:999px!important;font-size:14px!important;gap:12px!important}
+body .sh-fbar span{flex:none!important}
+.sh-sim{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.sh-sim input{margin-top:3px;width:20px;height:20px;flex:none}
+.sh-sim b{display:block;font-size:14px}.sh-sim small{color:#5c6c7d;font-size:12.5px}
+.sh-lnk{display:block;padding:10px 0;color:#087A43;font-weight:700;text-decoration:none;border-bottom:1px solid #eef3f0}
+.sh-lnk:last-child{border-bottom:0}
+</style>
 </body></html>
 <style>
 /* Reliable modal overlay for mobile Safari and embedded HTML previews */
@@ -5984,6 +6010,31 @@ body:not(.ivc-view-active):has(.ivc-view:target:not(.is-open)){overflow:auto}
 .sh-ok{text-align:center;padding:26px 10px}.sh-ok i{display:grid;place-items:center;width:74px;height:74px;margin:0 auto 12px;border-radius:50%;background:var(--g);color:#fff;font-style:normal;font-size:38px;animation:shp .6s}
 @media(prefers-reduced-motion:reduce){.sh *,.sh-fbar,.sh-sheet,.sh-pan{animation:none!important;transition:none!important}.sh-card{opacity:1;transform:none}}
 </style>
+<style id="ivc-looks-css">
+.lk{margin:14px 12px 6px;padding:16px;border-radius:20px;background:radial-gradient(120% 90% at 50% 0%,#fff 0%,#f4f1eb 100%);border:1px solid #e8e3da;color:#12261c}
+.lk-h small{font-size:11px;letter-spacing:.14em;color:#7a8a80}.lk-h h3{margin:2px 0 12px;font-size:24px;letter-spacing:-.02em;font-weight:600}
+.lk-wrap{display:grid;grid-template-columns:1fr;gap:14px}
+.lk-stage{position:relative;display:flex;align-items:flex-end;min-height:230px;padding:8px 34px 10px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(244,241,235,.2))}
+.lk-fig{flex:1;display:flex;align-items:flex-end;justify-content:space-around;gap:6px;transition:opacity .26s ease,filter .26s ease,transform .26s ease}
+.lk-fig.out{opacity:0;filter:blur(10px);transform:translateX(-26px)}.lk-fig.in{opacity:0;filter:blur(10px);transform:translateX(26px);transition:none}
+.lk-f{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;min-width:0;max-width:150px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.lk-f:nth-child(even){transform:translateY(12px)}.lk-f:focus-visible{outline:3px solid #0e9f5a;outline-offset:4px;border-radius:12px}
+.lk-img{display:flex;align-items:flex-end;justify-content:center;height:170px;width:100%;transition:transform .25s ease}.lk-f:hover .lk-img{transform:translateY(-6px) scale(1.03)}
+.lk-img img{max-width:100%;max-height:100%;object-fit:contain;mix-blend-mode:multiply}.lk-img div{min-height:0!important;font-size:64px!important;height:auto!important}
+.lk-sh{width:70%;height:10px;margin-top:2px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(18,38,28,.22),transparent 70%)}
+.lk-f small{margin-top:6px;font-size:11px;line-height:1.25;color:#42534a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lk-nav{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:1px solid #d9d3c7;background:#fff;color:#12261c;font-size:15px;cursor:pointer;z-index:2}.lk-nav:first-child{left:0}.lk-nav:last-child{right:0}
+.lk-nav:focus-visible,.lk-cta:focus-visible,.lk-dots button:focus-visible{outline:3px solid #0e9f5a;outline-offset:2px}
+.lk-pan{background:#fff;border:1px solid #e8e3da;border-radius:16px;padding:14px}.lk-ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.lk-ph b{font-size:14px}.lk-ph small{color:#7a8a80;font-size:12px}
+.lk-list{list-style:none;margin:0;padding:0}.lk-list li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #efebe3}
+.lk-th{flex:none;width:46px;height:46px;border-radius:10px;background:#f4f1eb;display:grid;place-items:center;overflow:hidden}.lk-th img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.lk-th div{min-height:0!important;font-size:24px!important}
+.lk-ri{flex:1;min-width:0}.lk-ri b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lk-ri small{color:#5c6c5f;font-size:12px}.lk-c{flex:none}
+.lk-sum{display:flex;justify-content:space-between;padding:12px 0 10px;border-top:1px solid #efebe3;font-size:13px}.lk-sum b{font-size:16px}
+.lk-cta{width:100%;border:0;border-radius:12px;padding:14px;background:#12261c;color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:transform .15s,background .2s}.lk-cta:hover{background:#0e9f5a}.lk-cta:active{transform:scale(.98)}
+.lk-dots{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.lk-dots button{border:1px solid #d9d3c7;background:#fff;color:#42534a;border-radius:999px;padding:7px 13px;font:inherit;font-size:12px;cursor:pointer}.lk-dots button.on{background:#12261c;border-color:#12261c;color:#fff}
+@media(min-width:860px){.lk-wrap{grid-template-columns:minmax(0,1fr) 340px}.lk-stage{min-height:300px}.lk-img{height:230px}}
+@media(prefers-reduced-motion:reduce){.lk-fig,.lk-img,.lk-cta{transition:none}}
+</style>
 <script id="ivc-shop2-js">
 (function(){
 var V=document.getElementById('ivc-boutique'),SEC=document.getElementById('ivc-sec-boutique');if(!V||!SEC)return;
@@ -5994,14 +6045,59 @@ function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+'\u00
 var P=[].map.call(SEC.querySelectorAll('#catalogue .product'),function(a,i){
  var m=a.querySelector('img.pphoto,svg'),pr=(a.querySelector('.price')||{}).textContent||'',n=parseInt(pr.replace(/[^\d]/g,''),10);
  var media=m?(m.tagName==='IMG'?'<img alt="" loading="lazy" src="'+m.src+'">':m.outerHTML.replace(/id="(p\d+)"/g,'id="x$1"').replace(/url\(#(p\d+)\)/g,'url(#x$1)')):'';
- return{i:i,n:a.querySelector('h3').textContent.trim(),d:(a.querySelector('.productbody p')||{}).textContent||'',c:a.dataset.cat||'',p:isNaN(n)?null:n,m:media}});
+ return{i:i,k:'S:'+a.querySelector('h3').textContent.trim(),n:a.querySelector('h3').textContent.trim(),d:(a.querySelector('.productbody p')||{}).textContent||'',c:a.dataset.cat||'',p:isNaN(n)?null:n,m:media}});
 if(!P.length)return;
-var C={},mode='livraison',q='',cat='',sort='';
-try{C=JSON.parse(localStorage.getItem('ivc-cart2')||'{}')||{}}catch(e){C={}}
-function save(){try{localStorage.setItem('ivc-cart2',JSON.stringify(C))}catch(e){}}
+var C={},mode='livraison',q='',cat='',sort='',SIM=false,IDK=null,IDS='',STATIC=P.slice(),SAVED={};
+try{SAVED=JSON.parse(localStorage.getItem('ivc-cart3')||'{}')||{}}catch(e){SAVED={}}
+function restore(){C={};P.forEach(function(p){var n=SAVED[p.k];if(n){var mx=p.id?p.stock:1e9;if(mx>0)C[p.i]=Math.min(n,mx)}})}
+function save(){var o={};for(var i in C)if(P[i])o[P[i].k]=C[i];SAVED=o;try{localStorage.setItem('ivc-cart3',JSON.stringify(o))}catch(e){}}
+restore();
+function ico(c){return{'Soins et hygiène':'🧴','Alimentation':'🌾','Matériel vétérinaire':'🩺','Laboratoire':'🔬','Élevage':'🐔'}[c]||'📦'}
+function normCat(c){return/^(hygi[eè]ne|soins)$/i.test(c||'')?'Soins et hygiène':(c||'')}
+
+/* ---- Sélections IVC : présentation « looks » alimentée par le catalogue ---- */
+var LKS=[],lki=0,lkHold=false,lkT=null,lkRM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function lkEl(i){return document.getElementById(i)}
+function buildLooks(){var by={},ord=[];P.forEach(function(p){if(!p.id||p.stock<=0)return;if(!by[p.c]){by[p.c]=[];ord.push(p.c)}by[p.c].push(p.i)});
+ var pos=function(c){var k=CATS.findIndex(function(x){return x[0]===c});return k<0?99:k};
+ LKS=ord.sort(function(a,b){return pos(a)-pos(b)}).filter(function(c){return by[c].length>=2}).map(function(c){return{c:c,items:by[c].slice(0,5)}});
+ var host=lkEl('sh-looks');
+ if(!LKS.length){if(host)host.remove();return}
+ if(!host){var chips=lkEl('sh-chips');if(!chips)return;host=document.createElement('section');host.id='sh-looks';host.className='lk';host.setAttribute('aria-label','Sélections IVC');chips.parentNode.insertBefore(host,chips);
+  host.addEventListener('click',function(e){var n=e.target.closest('[data-lkn],[data-lk],#lk-all');if(!n)return;
+   if(n.dataset.lkn)lkGo((lki+(+n.dataset.lkn)+LKS.length)%LKS.length);else if(n.dataset.lk!==undefined)lkGo(+n.dataset.lk);
+   else if(n.id==='lk-all'){var L=LKS[lki];if(!L)return;L.items.forEach(function(i){if(!C[i])C[i]=1});save();lkRefresh();draw();badge();cart()}});
+  host.addEventListener('pointerenter',function(){lkHold=true});host.addEventListener('pointerleave',function(){lkHold=false});
+  host.addEventListener('focusin',function(){lkHold=true});host.addEventListener('focusout',function(){lkHold=false});
+  var x0=null;host.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});host.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>50&&LKS.length>1)lkGo((lki+(d<0?1:-1)+LKS.length)%LKS.length)},{passive:true});
+  clearInterval(lkT);if(!lkRM)lkT=setInterval(function(){if(V.classList.contains('is-open')&&!lkHold&&LKS.length>1)lkGo((lki+1)%LKS.length)},7000)}
+ if(lki>=LKS.length)lki=0;lkRender()}
+function lkRender(){var host=lkEl('sh-looks'),L=LKS[lki];if(!host||!L)return;
+ var its=L.items.map(function(i){return P[i]}).filter(Boolean),tot=its.reduce(function(a,p){return a+p.p},0),cc=CATS.filter(function(x){return x[0]===L.c})[0];
+ host.innerHTML='<div class="lk-h"><small>SÉLECTION IVC</small><h3>'+esc(L.c)+'</h3></div>'+
+ '<div class="lk-wrap"><div class="lk-stage"><button type="button" class="lk-nav" data-lkn="-1" aria-label="Sélection précédente">←</button><div class="lk-fig" id="lk-fig" aria-live="polite">'+
+ its.map(function(p){return'<button type="button" class="lk-f" data-open="'+p.i+'" aria-label="Voir '+esc(p.n)+'"><span class="lk-img">'+p.m+'</span><span class="lk-sh"></span><small>'+esc(p.n)+'</small></button>'}).join('')+
+ '</div><button type="button" class="lk-nav" data-lkn="1" aria-label="Sélection suivante">→</button></div>'+
+ '<aside class="lk-pan"><div class="lk-ph"><b>Dans cette sélection</b><small>'+its.length+' produits</small></div><ul class="lk-list">'+
+ its.map(function(p){return'<li><span class="lk-th">'+p.m+'</span><span class="lk-ri"><b>'+esc(p.n)+'</b><small>'+fmt(p.p)+'</small></span><span class="lk-c" data-lkc="'+p.i+'">'+ctlG(p)+'</span></li>'}).join('')+
+ '</ul><div class="lk-sum"><span>Total de la sélection</span><b>'+fmt(tot)+'</b></div><button type="button" class="lk-cta" id="lk-all">Ajouter toute la sélection <span aria-hidden="true">→</span></button></aside></div>'+
+ (LKS.length>1?'<div class="lk-dots" role="tablist">'+LKS.map(function(l,n){return'<button type="button" role="tab" data-lk="'+n+'" aria-selected="'+(n===lki)+'" class="'+(n===lki?'on':'')+'">'+esc(l.c)+'</button>'}).join('')+'</div>':'')}
+function lkGo(n){if(n===lki&&lkEl('lk-fig'))return;var f=lkEl('lk-fig');if(!f||lkRM){lki=n;lkRender();return}
+ f.classList.add('out');setTimeout(function(){lki=n;lkRender();var g=lkEl('lk-fig');if(!g)return;g.classList.add('in');requestAnimationFrame(function(){requestAnimationFrame(function(){g.classList.remove('in')})})},260)}
+function lkRefresh(){[].forEach.call(document.querySelectorAll('[data-lkc]'),function(e){var p=P[+e.dataset.lkc];if(p)e.innerHTML=ctlG(p)})}
+async function loadLive(){var D=window.IVC&&window.IVC.db;if(!D)return;
+ try{var r=await D.from('products').select('id,name,description,category,price,stock_quantity,image_url').eq('is_active',true).order('name');if(r.error||!r.data)return;
+  var live=r.data.map(function(x){var c=normCat(x.category),im=/^https:\/\//.test(x.image_url||'')?'<img alt="" loading="lazy" src="'+esc(x.image_url)+'">':'<div style="width:100%;height:100%;min-height:96px;display:grid;place-items:center;font-size:46px">'+ico(c)+'</div>';return{id:x.id,k:x.id,n:x.name,d:x.description||'',c:c,p:Number(x.price),stock:x.stock_quantity,m:im}});
+  var names={};live.forEach(function(p){names[p.n.toLowerCase()]=1});
+  var keep=STATIC.filter(function(p){return p.p===null&&!names[p.n.toLowerCase()]});
+  P=live.concat(keep);P.forEach(function(p,i){p.i=i});
+  var ch=document.getElementById('sh-chips');if(ch){[].forEach.call(ch.querySelectorAll('[data-x]'),function(b){b.remove()});
+   var ex=[];live.forEach(function(p){if(p.c&&!CATS.some(function(c){return c[0]===p.c})&&ex.indexOf(p.c)<0)ex.push(p.c)});
+   ex.forEach(function(c){var b=document.createElement('button');b.type='button';b.dataset.cat=c;b.dataset.x='1';b.setAttribute('aria-pressed',String(cat===c));b.innerHTML='<span class="sh-ci">📦</span><span>'+esc(c)+'</span>';ch.appendChild(b)})}
+  restore();draw();badge();buildLooks()}catch(e){}}
 var root=document.createElement('div');
 root.innerHTML='<div class="sh" id="sh"><div class="sh-loc"><span aria-hidden="true">📍</span> Livraison à votre adresse ou retrait au laboratoire IVC</div><div class="sh-car" id="sh-car"><div class="sh-sl s1"><small>BOUTIQUE IVC</small><h3>Tout pour la santé de vos animaux</h3><p>Soins, alimentation, matériel et élevage.</p><b>Voir les produits →</b><span class="sh-ic">🐾</span></div><div class="sh-sl s2"><small>LIVRAISON OU RETRAIT</small><h3>Recevez chez vous ou retirez au laboratoire</h3><p>Frais et délais confirmés par IVC.</p><b>Commander →</b><span class="sh-ic">🚚</span></div><div class="sh-sl s3"><small>ÉLEVAGE</small><h3>Équipements d’élevage et matériel vétérinaire</h3><p>Prix et disponibilités confirmés par IVC.</p><b>Découvrir →</b><span class="sh-ic">🐄</span></div></div><div class="sh-dots" id="sh-dots"><i class="on"></i><i></i><i></i></div>'+
-'<div class="sh-bar"><input id="sh-q" type="search" placeholder="Cherchez sur la boutique IVC" aria-label="Rechercher un produit"><button class="sh-sbtn" id="sh-sb" type="button" aria-label="Rechercher"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button><button class="sh-acc" id="sh-acc" type="button" aria-label="Mon compte"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button><button class="sh-cartbtn" id="sh-cb" aria-label="Ouvrir le panier"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/></svg><b id="sh-cn"></b></button></div>'+
+'<div class="sh-bar"><input id="sh-q" type="search" placeholder="Rechercher un produit" aria-label="Rechercher un produit"><button class="sh-sbtn" id="sh-sb" type="button" aria-label="Rechercher"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button><button class="sh-acc" id="sh-acc" type="button" aria-label="Mon compte"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button><button class="sh-cartbtn" id="sh-cb" aria-label="Ouvrir le panier"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/></svg><b id="sh-cn"></b></button></div>'+
 '<div class="sh-chips" id="sh-chips">'+CATS.map(function(c,i){return'<button type="button" data-cat="'+esc(c[0])+'" aria-pressed="'+(i===0)+'">'+'<span class="sh-ci">'+c[2]+'</span><span>'+c[1]+'</span></button>'}).join('')+'</div>'+
 '<div class="sh-tools"><span id="sh-count"></span><select id="sh-sort" aria-label="Trier"><option value="">Pertinence</option><option value="pa">Prix croissant</option><option value="pd">Prix décroissant</option><option value="az">Nom A → Z</option></select></div><div class="sh-grid" id="sh-grid"></div></div>'+
 '<button class="sh-fbar" id="sh-fbar" hidden><span id="sh-fl"></span><span style="flex:none" id="sh-ft"></span><b>→</b></button>'+
@@ -6011,23 +6107,23 @@ var $=function(i){return document.getElementById(i)},grid=$('sh-grid'),sheet=$('
 if(bar)V.style.setProperty('--vb',bar.offsetHeight+'px');
 function cnt(){var n=0;for(var k in C)n+=C[k];return n}
 function tot(){var t=0,u=0;for(var k in C){var p=P[k];if(!p)continue;if(p.p===null)u+=C[k];else t+=p.p*C[k]}return{t:t,u:u}}
-function ctl(p){var n=C[p.i]||0;return n?'<div class="sh-step"><button data-dec="'+p.i+'" aria-label="Moins">−</button><b>'+n+'</b><button data-inc="'+p.i+'" aria-label="Plus">+</button></div>':'<button class="sh-add" data-add="'+p.i+'">Ajouter au panier</button>'}
+function ctl(p){var n=C[p.i]||0;if(p.id&&p.stock<=0)return'<button class="sh-add" disabled>Rupture</button>';return n?'<div class="sh-step"><button data-dec="'+p.i+'" aria-label="Moins">−</button><b>'+n+'</b><button data-inc="'+p.i+'" aria-label="Plus">+</button></div>':'<button class="sh-add" data-add="'+p.i+'">Ajouter au panier</button>'}
 function pf(n){var m=/\s*FCFA\s*$/.test(n);return'<span>'+n.replace(/\s*FCFA\s*$/,'')+'</span>'+(m?'<sup>FCFA</sup>':'')}
-function ctlG(p){var n=C[p.i]||0;return n?'<div class="sh-step"><button data-dec="'+p.i+'" aria-label="Moins">−</button><b>'+n+'</b><button data-inc="'+p.i+'" aria-label="Plus">+</button></div>':'<button class="sh-add" data-add="'+p.i+'" aria-label="Ajouter au panier">+</button>'}
+function ctlG(p){var n=C[p.i]||0;if(p.id&&p.stock<=0)return'<button class="sh-add" disabled aria-label="Rupture">×</button>';return n?'<div class="sh-step"><button data-dec="'+p.i+'" aria-label="Moins">−</button><b>'+n+'</b><button data-inc="'+p.i+'" aria-label="Plus">+</button></div>':'<button class="sh-add" data-add="'+p.i+'" aria-label="Ajouter au panier">+</button>'}
 function list(){var r=P.filter(function(p){return(!cat||p.c===cat)&&(!q||(p.n+' '+p.d).toLowerCase().indexOf(q)>-1)});
  if(sort==='az')r.sort(function(a,b){return a.n.localeCompare(b.n,'fr')});
  if(sort==='pa'||sort==='pd')r.sort(function(a,b){var x=a.p===null?1e12:a.p,y=b.p===null?1e12:b.p;return sort==='pa'?x-y:y-x});return r}
 var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{root:V,threshold:.08}):null;
 function draw(){var r=list();$('sh-count').textContent=r.length+' produit'+(r.length>1?'s':'');
- grid.innerHTML=r.length?r.map(function(p){return'<article class="sh-card"><div class="sh-mw"><div class="sh-m" data-open="'+p.i+'">'+p.m+'</div></div><div class="sh-b"><h3 class="sh-n" data-open="'+p.i+'">'+esc(p.n)+'</h3>'+(p.p===null?'<div class="sh-p q">Prix sur demande</div>':'<div class="sh-p">'+pf(fmt(p.p))+'</div><div class="sh-sub">Prix indicatif, confirmé par IVC</div>')+'<div class="sh-ship">Disponibilité confirmée par IVC</div><div class="sh-a" data-ctl="'+p.i+'">'+ctl(p)+'</div></div></article>'}).join(''):'<div class="sh-empty">Aucun produit ne correspond à votre recherche.</div>';
+ grid.innerHTML=r.length?r.map(function(p){return'<article class="sh-card"><div class="sh-mw"><div class="sh-m" data-open="'+p.i+'">'+p.m+'</div></div><div class="sh-b"><h3 class="sh-n" data-open="'+p.i+'">'+esc(p.n)+'</h3>'+(p.p===null?'<div class="sh-p q">Prix sur demande</div>':'<div class="sh-p">'+pf(fmt(p.p))+'</div>'+(p.id?'':'<div class="sh-sub">Prix indicatif, confirmé par IVC</div>'))+'<div class="sh-ship">'+(p.id?(p.stock<=0?'Rupture de stock':p.stock<=5?'Plus que '+p.stock+' en stock':'En stock'):'Disponibilité confirmée par IVC')+'</div><div class="sh-a" data-ctl="'+p.i+'">'+ctl(p)+'</div></div></article>'}).join(''):'<div class="sh-empty">Aucun produit ne correspond à votre recherche.</div>';
  [].forEach.call(grid.children,function(c){if(io)io.observe(c);else c.classList.add('in')})}
-function badge(){var n=cnt();$('sh-cn').textContent=n||'';var f=$('sh-fbar');f.hidden=!n;if(n){var s=tot();$('sh-fl').textContent='Voir le panier ('+n+')';$('sh-ft').textContent=s.t?fmt(s.t)+(s.u?' +':''):'Sur devis'}}
-function upd(i){var el=grid.querySelector('[data-ctl="'+i+'"]');if(el)el.innerHTML=ctl(P[i]);badge();save();var mm=$('sh-mini');if(mm&&!mm.hidden){var mi=+mm.dataset.i;if(C[mi])showMini(mi);else hideMini()}if(!sheet.hidden&&view==='cart')items();if(!sheet.hidden&&view==='prod')prodCtl()}
-function chg(i,d){C[i]=Math.max(0,(C[i]||0)+d);if(!C[i])delete C[i];var b=$('sh-cb');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');upd(i);if(d>0)showMini(i)}
+function badge(){var n=cnt();$('sh-cn').textContent=n||'';var f=$('sh-fbar');f.hidden=!n;if(n){var s=tot();$('sh-fl').textContent='🛒 Panier ('+n+')';$('sh-ft').textContent=s.t?fmt(s.t)+(s.u?' +':''):'Sur devis'}else{$('sh-fl').textContent='';$('sh-ft').textContent=''}}
+function upd(i){lkRefresh();var el=grid.querySelector('[data-ctl="'+i+'"]');if(el)el.innerHTML=ctl(P[i]);badge();save();var mm=$('sh-mini');if(mm&&!mm.hidden){var mi=+mm.dataset.i;if(C[mi])showMini(mi);else hideMini()}if(!sheet.hidden&&view==='cart')items();if(!sheet.hidden&&view==='prod')prodCtl()}
+function chg(i,d){var mx=P[i]&&P[i].id?P[i].stock:1e9;C[i]=Math.min(mx,Math.max(0,(C[i]||0)+d));if(!C[i])delete C[i];var b=$('sh-cb');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');upd(i);if(d>0)showMini(i)}
 var view='';
 function open(t,h){hideMini();view=t.v;$('sh-pt').textContent=t.t;$('sh-pc').innerHTML=h;sheet.hidden=false;V.style.overflow='hidden'}
 function close(){sheet.hidden=true;view='';V.style.overflow=''}
-function prod(i){var p=P[i];open({v:'prod',t:'Détail du produit'},'<div class="sh-pb" style="padding:0;gap:0"><div class="sh-big">'+p.m+'</div><div style="padding:16px;background:#fff"><h3 style="margin:0 0 6px">'+esc(p.n)+'</h3><p style="margin:0 0 10px;color:#5c6c7d">'+esc(p.d)+'</p>'+(p.p===null?'<div class="sh-p q">Prix sur demande</div>':'<div class="sh-p" style="font-size:22px">'+fmt(p.p)+' <small>env.</small></div>')+'<p class="sh-note">🚚 Livraison ou 🏬 retrait au laboratoire. Prix et disponibilité confirmés par IVC.</p><div id="sh-pd" data-ctl="'+p.i+'" style="margin-top:12px">'+ctl(p)+'</div></div></div>');sheet.dataset.p=i}
+function prod(i){var p=P[i];open({v:'prod',t:'Détail du produit'},'<div class="sh-pb" style="padding:0;gap:0"><div class="sh-big">'+p.m+'</div><div style="padding:16px;background:#fff"><h3 style="margin:0 0 6px">'+esc(p.n)+'</h3><p style="margin:0 0 10px;color:#5c6c7d">'+esc(p.d)+'</p>'+(p.p===null?'<div class="sh-p q">Prix sur demande</div>':'<div class="sh-p" style="font-size:22px">'+fmt(p.p)+(p.id?'':' <small>env.</small>')+'</div>')+'<p class="sh-note">🚚 Livraison ou 🏬 retrait au laboratoire. Prix et disponibilité confirmés par IVC.</p><div id="sh-pd" data-ctl="'+p.i+'" style="margin-top:12px">'+ctl(p)+'</div></div></div>');sheet.dataset.p=i}
 function prodCtl(){var e=$('sh-pd'),i=sheet.dataset.p;if(e&&P[i])e.innerHTML=ctl(P[i])}
 function items(){var h='';for(var k in C){var p=P[k];h+='<div class="sh-row"><div class="sh-th">'+p.m+'</div><div class="sh-ri"><b>'+esc(p.n)+'</b><small>'+(p.p===null?'Prix sur demande':fmt(p.p)+' l’unité')+'</small><button type="button" class="sh-rm" data-rm="'+k+'">Retirer</button></div><div class="sh-rc"><div class="sh-step"><button data-dec="'+k+'">−</button><b>'+C[k]+'</b><button data-inc="'+k+'">+</button></div><span class="sh-lt">'+(p.p===null?'Sur devis':fmt(p.p*C[k]))+'</span></div></div>'}
  var e=$('sh-items');if(!e)return;if(!cnt()){close();return}e.innerHTML=h;var s=tot();
@@ -6045,8 +6141,13 @@ function s1(){if(!cnt())return;
  open({v:'s1',t:'Commande'},'<div class="sh-pb">'+steps(1)+'<div class="sh-box sh-f"><label for="sh-nm">Nom et prénom</label><input id="sh-nm" autocomplete="name"><label for="sh-ph">Téléphone</label><input id="sh-ph" type="tel" inputmode="tel" autocomplete="tel"></div></div><div class="sh-pf"><p class="sh-err" id="sh-er" hidden></p><div class="sh-two"><button type="button" class="sh-ghost" data-go="cart">← Panier</button><button type="button" class="sh-cta" data-go="s2">Continuer</button></div></div>');fill()}
 function s2(){if(!cnt())return;
  open({v:'s2',t:'Commande'},'<div class="sh-pb">'+steps(2)+'<div class="sh-box"><div class="sh-modes"><button type="button" class="sh-mode" data-mode="livraison"><b>🚚 Livraison</b><small>À votre adresse</small></button><button type="button" class="sh-mode" data-mode="retrait"><b>🏬 Retrait</b><small>Au laboratoire</small></button></div><div class="sh-lab" id="sh-lab"></div></div><div class="sh-box sh-f" id="sh-adr"><label for="sh-ct">Ville ou quartier</label><input id="sh-ct" autocomplete="address-level2"><label for="sh-ad">Adresse de livraison</label><textarea id="sh-ad" rows="2" placeholder="Rue, repère, point de livraison"></textarea></div><div class="sh-box sh-f"><details class="sh-rkd"><summary>Ajouter une remarque</summary><textarea id="sh-rk" rows="2"></textarea></details></div></div><div class="sh-pf"><p class="sh-err" id="sh-er" hidden></p><div class="sh-two"><button type="button" class="sh-ghost" data-go="s1">← Retour</button><button type="button" class="sh-cta" data-go="s3">Continuer</button></div></div>');fill();setMode(mode)}
+function payBtns(){var L=[['wave','Wave'],['orange_money','Orange Money'],['mtn_money','MTN Money'],['moov_money','Moov Money'],['card','Carte bancaire']];
+ return(SIM?'<p class="sh-note" style="margin:0 0 8px">🧪 <b>Paiement simulé</b> : aucun argent n’est débité. La commande est pourtant enregistrée et payée dans la base IVC.</p>':'')+
+ L.map(function(m){return SIM?'<button type="button" class="sh-pay" data-pay="'+m[0]+'" aria-pressed="'+(pay===m[0])+'"><b>'+m[1]+'</b><small>Paiement simulé</small></button>':'<div class="sh-pay off" aria-disabled="true"><b>'+m[1]+'</b><small>Bientôt disponible</small></div>'}).join('')+
+ '<button type="button" class="sh-pay" data-pay="confirm" aria-pressed="'+(pay==='confirm')+'"><b>Paiement à la confirmation</b><small>IVC vous contacte pour confirmer prix et disponibilité, puis le règlement.</small></button>'}
+async function refreshSim(){var D=window.IVC&&window.IVC.db;if(!D)return;try{var s=await D.auth.getSession();if(!(s.data&&s.data.session))return;var r=await D.rpc('ivc_payment_simulation_enabled');SIM=r.data===true;if(SIM&&pay==='confirm')pay='wave';if(!SIM&&pay!=='confirm')pay='confirm';var b=$('sh-paybox');if(b&&view==='s3')b.innerHTML=payBtns()}catch(e){}}
 function s3(){if(!cnt())return;var s=tot();
- open({v:'s3',t:'Commande'},'<div class="sh-pb">'+steps(3)+'<div class="sh-box sh-sumbox"><div><span>Contact</span><b>'+esc(F.nm||'')+' · '+esc(F.ph||'')+'</b></div><div><span>Réception</span><b>'+(mode==='retrait'?'Retrait au '+esc(LAB):esc((F.ct||'')+' — '+(F.ad||'')))+'</b></div><div><span>Articles</span><b>'+cnt()+'</b></div><div class="t"><span>Total</span><b>'+(s.t?fmt(s.t)+(s.u?' +':''):'Sur devis')+'</b></div></div><div class="sh-box"><h4 class="sh-h4">Moyen de paiement</h4><button type="button" class="sh-pay" data-pay="confirm" aria-pressed="true"><b>Paiement à la confirmation</b><small>IVC vous contacte pour confirmer prix et disponibilité, puis le règlement.</small></button><div class="sh-pay off" aria-disabled="true"><b>Wave</b><small>Bientôt disponible</small></div><div class="sh-pay off" aria-disabled="true"><b>CinetPay</b><small>Bientôt disponible</small></div></div></div><div class="sh-pf"><p class="sh-err" id="sh-er" hidden></p><div class="sh-two"><button type="button" class="sh-ghost" data-go="s2">← Retour</button><button type="button" class="sh-cta" id="sh-go">Confirmer la commande</button></div><p class="sh-note">Aucun paiement en ligne n’est demandé maintenant.</p></div>')}
+ open({v:'s3',t:'Commande'},'<div class="sh-pb">'+steps(3)+'<div class="sh-box sh-sumbox"><div><span>Contact</span><b>'+esc(F.nm||'')+' · '+esc(F.ph||'')+'</b></div><div><span>Réception</span><b>'+(mode==='retrait'?'Retrait au '+esc(LAB):esc((F.ct||'')+' — '+(F.ad||'')))+'</b></div><div><span>Articles</span><b>'+cnt()+'</b></div><div class="t"><span>Total</span><b>'+(s.t?fmt(s.t)+(s.u?' +':''):'Sur devis')+'</b></div></div><div class="sh-box"><h4 class="sh-h4">Moyen de paiement</h4><div id="sh-paybox">'+payBtns()+'</div></div></div><div class="sh-pf"><p class="sh-err" id="sh-er" hidden></p><div class="sh-two"><button type="button" class="sh-ghost" data-go="s2">← Retour</button><button type="button" class="sh-cta" id="sh-go">Confirmer la commande</button></div></div>');refreshSim()}
 function need(g){er('');
  if(g==='s2'){keep();if(!F.nm||(F.ph||'').replace(/\D/g,'').length<8){er('Indiquez votre nom et un numéro de téléphone valide.');return false}}
  if(g==='s3'){keep();if(mode==='livraison'&&(!F.ct||!F.ad)){er('Indiquez la ville et l’adresse de livraison.');return false}}
@@ -6063,6 +6164,11 @@ function setMode(m){mode=m;[].forEach.call(sheet.querySelectorAll('.sh-mode'),fu
  var a=$('sh-adr'),l=$('sh-lab');if(a)a.hidden=m==='retrait';if(l)l.innerHTML=m==='retrait'?'🏬 Retrait gratuit au <b>'+LAB+'</b>. IVC vous prévient quand la commande est prête.':'🚚 Frais et délai de livraison confirmés par IVC selon votre adresse.';items()}
 function er(t){var e=$('sh-er');e.textContent=t;e.hidden=!t}
 function val(i){return($(i)||{}).value?$(i).value.trim():''}
+function simOn(){try{return /[?&]simulation=1/.test(location.search)||localStorage.getItem('ivc_sim')==='1'}catch(e){return false}}
+function simOrder(nm,ph,ct,ad,rk){var items=[],sum0=0,unk=0;for(var k in C){var p=P[k],u=p.p===null?null:p.p,ln=u===null?null:u*C[k];if(ln===null)unk++;else sum0+=ln;items.push({name:p.n,qty:C[k],unit:u,line:ln})}
+ var now=new Date().toISOString(),o={id:'CMD-'+Date.now().toString(36).toUpperCase().slice(-6),createdAt:now,status:'pending',customer:{name:nm,phone:ph,city:mode==='retrait'?'':ct,address:mode==='retrait'?'':ad},mode:mode,pay:pay,items:items,total:sum0,unknown:unk,note:rk||'',source:'simulation',history:[{status:'pending',at:now,by:'Client'}]};
+ window.ivcOrders.add(o);C={};save();draw();badge();
+ $('sh-pc').innerHTML='<div class="sh-pb"><div class="sh-box sh-ok"><i>✓</i><h3>Commande de test enregistrée</h3><p>Numéro <b>'+o.id+'</b>. Elle apparaît dans l’espace administration (Boutique &amp; ventes) et dans l’espace responsable boutique, sur ce navigateur.</p></div><div class="sh-box"><a class="sh-lnk" href="boutique.html" target="_blank" rel="noopener">Ouvrir l’espace responsable boutique →</a><a class="sh-lnk" href="admin.html" target="_blank" rel="noopener">Ouvrir l’administration →</a></div></div><div class="sh-pf"><button class="sh-cta" id="sh-done">Continuer mes achats</button></div>';$('sh-pt').textContent='Merci !'}
 async function go(){er('');keep();var nm=F.nm||'',ph=F.ph||'',ct=F.ct||'',ad=F.ad||'',rk=F.rk||'';
  if(!nm||ph.replace(/\D/g,'').length<8){er('Indiquez votre nom et un numéro de téléphone valide.');return}
  if(mode==='livraison'&&(!ct||!ad)){er('Indiquez la ville et l’adresse de livraison.');return}
@@ -6070,23 +6176,35 @@ async function go(){er('');keep();var nm=F.nm||'',ph=F.ph||'',ct=F.ct||'',ad=F.a
  var btn=$('sh-go');btn.disabled=true;
  try{var s=await D.auth.getSession();
   if(!(s.data&&s.data.session)){btn.disabled=false;close();if(window.ivcOpenAuth){window.ivcOpenAuth('signup');var t=document.getElementById('ivc-auth-title');if(t)t.textContent='Créez votre compte IVC pour valider votre commande'}return}
-  var it=[],tt=tot();for(var k in C)it.push({name:P[k].name||P[k].n,quantity:C[k]});
-  var note=['Paiement : '+(pay==='confirm'?'à la confirmation par IVC':pay),'Mode : '+(mode==='retrait'?'Retrait au '+LAB:'Livraison'),mode==='livraison'?'Adresse : '+ad:'',tt.t?'Total indicatif : '+fmt(tt.t)+(tt.u?' + '+tt.u+' article(s) sur devis':''):'',rk?'Remarque : '+rk:''].filter(Boolean).join(' | ');
-  var r=await D.from('quote_requests').insert({contact_name:nm,phone:ph,city:mode==='retrait'?'Retrait au laboratoire':ct,note:note,items:it});
-  btn.disabled=false;if(r.error){er('Commande non envoyée : '+r.error.message);return}
-  C={};save();draw();badge();
-  $('sh-pc').innerHTML='<div class="sh-pb"><div class="sh-box sh-ok"><i>✓</i><h3>Commande envoyée</h3><p>IVC vous contacte au '+esc(ph)+' pour confirmer les prix, la disponibilité et '+(mode==='retrait'?'l’heure de retrait au laboratoire.':'la livraison.')+'</p></div></div><div class="sh-pf"><button class="sh-cta" id="sh-done">Continuer mes achats</button></div>';$('sh-pt').textContent='Merci !'
+  var live=[],quote=[],tt=tot();for(var k in C){var p=P[k];if(!p)continue;if(p.id)live.push({product_id:p.id,quantity:C[k]});else quote.push({name:p.n,quantity:C[k]})}
+  var oid=null,paid=false,warn='',pm=SIM&&pay!=='confirm'?pay:'confirm';
+  if(live.length){
+   var sig=JSON.stringify(live.slice().sort(function(x,y){return x.product_id<y.product_id?-1:1}));if(!IDK||IDS!==sig){IDK=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});IDS=sig}
+   var cr=await D.rpc('ivc_create_purchase',{p_items:live,p_idempotency_key:IDK});
+   if(cr.error){btn.disabled=false;er(cr.error.message);loadLive();return}
+   var row=Array.isArray(cr.data)?cr.data[0]:cr.data;oid=row&&row.purchase_id;IDK=null;
+   var dl=await D.rpc('ivc_set_purchase_delivery',{p_purchase_id:oid,p_delivery:{mode:mode,name:nm,phone:ph,city:mode==='retrait'?'':ct,address:mode==='retrait'?'':ad,note:rk}});
+   if(dl.error)warn='Les coordonnées de réception n’ont pas pu être enregistrées ('+dl.error.message+'). IVC vous contactera.';
+   if(pm!=='confirm'){var py=await D.rpc('ivc_simulate_payment',{p_purchase_id:oid,p_method:pm});if(py.error)warn=(warn?warn+' ':'')+'Paiement non effectué : '+py.error.message+'.';else paid=true}
+  }
+  if(quote.length){var note=['Mode : '+(mode==='retrait'?'Retrait au '+LAB:'Livraison'),mode==='livraison'?'Adresse : '+ad:'',rk?'Remarque : '+rk:''].filter(Boolean).join(' | ');
+   var qr=await D.from('quote_requests').insert({contact_name:nm,phone:ph,city:mode==='retrait'?'Retrait au laboratoire':ct,note:note,items:quote});if(qr.error)warn=(warn?warn+' ':'')+'Demande de devis non envoyée : '+qr.error.message}
+  btn.disabled=false;
+  var ref=oid?'#'+String(oid).slice(0,8).toUpperCase():'';
+  if(oid||!warn){C={};save();draw();badge();loadLive()}
+  if(!oid&&warn){er(warn);return}
+  $('sh-pc').innerHTML='<div class="sh-pb"><div class="sh-box sh-ok"><i>✓</i><h3>'+(oid?'Commande enregistrée':'Demande envoyée')+'</h3><p>'+(oid?'Numéro <b>'+ref+'</b>. '+(paid?'Paiement simulé confirmé : la commande est transmise à la boutique et à l’administration IVC.':'IVC vous contacte au '+esc(ph)+' pour confirmer la disponibilité et le règlement.'):'IVC vous contacte au '+esc(ph)+' pour confirmer les prix et la disponibilité.')+(quote.length&&oid?' Les articles sur devis font l’objet d’une demande séparée.':'')+'</p>'+(warn?'<p class="sh-err">'+esc(warn)+'</p>':'')+'</div>'+(paid?'<div class="sh-box"><a class="sh-lnk" href="boutique.html" target="_blank" rel="noopener">Espace responsable boutique →</a><a class="sh-lnk" href="admin.html" target="_blank" rel="noopener">Administration →</a></div>':'')+'</div><div class="sh-pf"><button class="sh-cta" id="sh-done">Continuer mes achats</button></div>';$('sh-pt').textContent='Merci !'
  }catch(x){btn.disabled=false;er('Commande non envoyée. Réessayez.')}}
 V.addEventListener('click',function(e){var t=e.target.closest('[data-add],[data-inc],[data-dec],[data-open],[data-mode],[data-cat],#sh-cb,#sh-fbar,#sh-px,#sh-go,#sh-done,[data-go],[data-rm],[data-pay],#sh-mcart,#sh-mgo,#sh-mx');if(!t||!V.contains(t))return;
  if(t.dataset.add!==undefined)chg(+t.dataset.add,1);else if(t.dataset.inc!==undefined)chg(+t.dataset.inc,1);else if(t.dataset.dec!==undefined)chg(+t.dataset.dec,-1);
  else if(t.dataset.open!==undefined)prod(+t.dataset.open);else if(t.dataset.mode)setMode(t.dataset.mode);
  else if(t.dataset.cat!==undefined&&t.parentNode.id==='sh-chips'){cat=t.dataset.cat;[].forEach.call(t.parentNode.children,function(b){b.setAttribute('aria-pressed',String(b===t))});draw()}
  else if(t.id==='sh-cb'||t.id==='sh-fbar')cart();else if(t.id==='sh-px'||t.id==='sh-done')close();else if(t.dataset.go)nav(t.dataset.go);else if(t.dataset.pay){pay=t.dataset.pay;[].forEach.call(sheet.querySelectorAll('[data-pay]'),function(b){b.setAttribute('aria-pressed',String(b===t))})}else if(t.dataset.rm!==undefined){var ri=+t.dataset.rm;delete C[ri];upd(ri)}else if(t.id==='sh-mcart'){hideMini();cart()}else if(t.id==='sh-mgo'){hideMini();s1()}else if(t.id==='sh-mx')hideMini();else if(t.id==='sh-go')go()});
-sheet.addEventListener('click',function(e){if(e.target===sheet)close()});
+sheet.addEventListener('click',function(e){if(e.target===sheet)close()});V.addEventListener('change',function(e){if(e.target&&e.target.id==='sh-sim'){try{localStorage.setItem('ivc_sim',e.target.checked?'1':'0')}catch(x){}}});
 $('sh-q').addEventListener('input',function(e){q=e.target.value.trim().toLowerCase();draw()});
 $('sh-sort').addEventListener('change',function(e){sort=e.target.value;draw()});
 new MutationObserver(function(){if(!V.classList.contains('is-open')&&!sheet.hidden)close()}).observe(V,{attributes:true,attributeFilter:['class']});
-draw();badge();
+draw();badge();loadLive();setInterval(function(){if(V.classList.contains('is-open'))loadLive()},30000);
  var ac=$('sh-acc');if(ac)ac.addEventListener('click',function(){var b=document.querySelector('.login-btn,.ivc-menu-login');if(b)b.click();else if(window.ivcOpenAuth)window.ivcOpenAuth('login')});
  var sb=$('sh-sb');if(sb)sb.addEventListener('click',function(){$('sh-q').blur();var g=$('sh-grid');if(g)g.scrollIntoView({behavior:'smooth',block:'start'})});
  var car=$('sh-car'),dots=[].slice.call(document.querySelectorAll('#sh-dots i')),ci=0,timer;
