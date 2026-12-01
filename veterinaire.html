@@ -495,7 +495,7 @@ async function ivcVetValidate(user){
  if(p.data.role!=="veterinaire"||!p.data.is_verified||p.data.is_suspended)throw new Error("Ce compte n’est pas un vétérinaire IVC agréé et actif.");
  ivcUser=user;ivcProfile=p.data;VN=p.data.full_name||VN;avail=!!p.data.is_available;try{setAv(p.data.avatar_url||"")}catch(e){}ivcVetGate(false);$("#vn").textContent=VN;
  await ivcLoadVetData();
- ivcClient.channel("ivc-vet-requests-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"requests",filter:"assigned_professional_id=eq."+user.id},function(){ivcLoadVetData().catch(function(e){toast(e.message)})}).subscribe(); ivcClient.channel("ivc-vet-messages-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},function(p){if(p.new&&p.new.sender_id!==user.id)toast("Nouveau message d’un client");ivcLoadVetData().catch(function(e){toast(e.message)})}).subscribe(); ivcClient.channel("ivc-vet-inspections-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"inspections",filter:"expert_id=eq."+user.id},function(){toast("Mise à jour d’une inspection");ivcLoadVetData().catch(function(e){toast(e.message)})}).subscribe();
+ ivcClient.channel("ivc-vet-requests-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"requests",filter:"assigned_professional_id=eq."+user.id},function(){ivcLoadVetData().catch(function(e){toast(e.message)})}).subscribe(); ivcClient.channel("ivc-vet-messages-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},function(p){ivcLoadVetData().catch(function(e){toast(e.message)})}).subscribe(); ivcClient.channel("ivc-vet-inspections-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"inspections",filter:"expert_id=eq."+user.id},function(){ivcLoadVetData().catch(function(e){toast(e.message)})}).subscribe();
 }
 
 if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",ivcVetBoot,{once:true});}else{ivcVetBoot();}
@@ -794,6 +794,67 @@ window.IVCI=I;
   function openGps(){var panel=document.getElementById('ivc-gps-panel');if(!panel)return;panel.classList.add('ivc-gps-open');panel.style.display='block';var l=document.getElementById('ivc-gps-launch');if(l)l.click();if(window.__ivcGpsMap&&window.__ivcGpsMap.invalidateSize)setTimeout(function(){window.__ivcGpsMap.invalidateSize()},250)}
   function preselect(id){var n=0,iv=setInterval(function(){var sel=document.getElementById('ivc-gps-request');if(sel&&[].some.call(sel.options,function(o){return o.value===id})){sel.value=id;sel.dispatchEvent(new Event('change'));clearInterval(iv)}else if(++n>40)clearInterval(iv)},250)}
   document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-ivc-gps-open]');if(!t)return;e.preventDefault();e.stopPropagation();var side=document.getElementById('side');if(side)side.classList.remove('open');openGps();var id=t.getAttribute('data-ivc-gps-open');if(id)preselect(id)},true);
+})();
+</script>
+<script id="ivc-alerts-module">
+(function(){
+if(window.ivcAlert)return;
+var st=document.createElement("style");
+st.textContent="#ivc-alerts{position:fixed;z-index:1000;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;display:flex;flex-direction:column;gap:8px;width:min(390px,calc(100vw - 24px));pointer-events:none}"+
+".ivca{pointer-events:auto;display:flex;gap:10px;align-items:center;background:var(--card,var(--white,#fff));color:var(--ink,#12261c);border-left:5px solid #20ad61;border-radius:12px;padding:11px 12px;box-shadow:0 14px 38px rgba(0,0,0,.3);animation:ivcaIn .4s cubic-bezier(.2,.9,.3,1.15)}"+
+".ivca-i{font-size:26px;line-height:1;flex:none}.ivca-t{flex:1;min-width:0}.ivca-t b{display:block;font-size:14px}.ivca-t small{display:block;font-size:12px;color:var(--mut,var(--muted,#617268));overflow-wrap:anywhere}"+
+".ivca-go{flex:none;border:0;border-radius:9px;background:#20ad61;color:#fff;font:inherit;font-weight:700;font-size:12px;padding:8px 11px;cursor:pointer}.ivca-x{flex:none;border:0;background:none;color:inherit;opacity:.55;font-size:15px;cursor:pointer;padding:4px}"+
+".ivca-go:focus-visible,.ivca-x:focus-visible,#ivca-mute:focus-visible{outline:3px solid #7bd79e;outline-offset:2px}"+
+"#ivca-mute{position:fixed;z-index:1000;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:40px;height:40px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:var(--card,var(--white,#fff));color:inherit;font-size:18px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}"+
+"@keyframes ivcaIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.ivca{animation:none}}";
+document.head.appendChild(st);
+var box=document.createElement("div");box.id="ivc-alerts";box.setAttribute("aria-live","assertive");document.body.appendChild(box);
+var ac=null,unread=0,base=document.title,mute=false;
+try{mute=localStorage.getItem("ivc_alert_mute")==="1"}catch(e){}
+var mb=document.createElement("button");mb.id="ivca-mute";mb.type="button";document.body.appendChild(mb);
+function paint(){mb.textContent=mute?"🔕":"🔔";mb.title=mb.ariaLabel=mute?"Activer le son des alertes":"Couper le son des alertes"}paint();
+mb.onclick=function(){mute=!mute;try{localStorage.setItem("ivc_alert_mute",mute?"1":"0")}catch(e){}paint()};
+function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}
+["pointerdown","keydown"].forEach(function(e){addEventListener(e,unlock,{once:true,passive:true})});
+function chime(){if(mute||!ac)return;try{[[880,0],[1175,.17]].forEach(function(n){var t=ac.currentTime+n[1],o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.4)})}catch(e){}}
+window.ivcAlert=function(o){
+ if(o.tag){var old=box.querySelector('[data-tag="'+o.tag+'"]');if(old)old.remove()}
+ var el=document.createElement("div");el.className="ivca";if(o.tag)el.dataset.tag=o.tag;el.setAttribute("role","alert");
+ el.innerHTML='<span class="ivca-i"></span><div class="ivca-t"><b></b><small></small></div>'+(o.label?'<button type="button" class="ivca-go"></button>':"")+'<button type="button" class="ivca-x" aria-label="Fermer">✕</button>';
+ el.querySelector(".ivca-i").textContent=o.icon||"🔔";el.querySelector("b").textContent=o.title;el.querySelector("small").textContent=o.text||"";
+ if(o.label){var g=el.querySelector(".ivca-go");g.textContent=o.label;g.onclick=function(){el.remove();if(o.fn)o.fn()}}
+ el.querySelector(".ivca-x").onclick=function(){el.remove()};
+ box.prepend(el);while(box.children.length>4)box.lastChild.remove();
+ if(!o.sticky)setTimeout(function(){el.remove()},12000);
+ chime();try{if(navigator.vibrate)navigator.vibrate([180,80,180])}catch(e){}
+ if(document.hidden){unread++;document.title="("+unread+") "+base;try{if("Notification" in window&&Notification.permission==="granted")new Notification(o.title,{body:o.text||""})}catch(e){}}
+};
+document.addEventListener("visibilitychange",function(){if(!document.hidden){unread=0;document.title=base}});
+})();
+</script>
+
+<script id="ivc-vet-alerts">
+(function(){
+var snap=null,uid=null,sub=null,tick=0,CAN=function(){return typeof ivcUser!=="undefined"&&ivcUser&&typeof ivcClient!=="undefined"&&ivcClient};
+function take(){var r={},a={},i={},g={};M.forEach(function(m){r[m[0]]=m[9]});AN.forEach(function(x){a[x[0]]=x[4]&&x[4].status});if(typeof INSP!=="undefined")(INSP||[]).forEach(function(x){i[x.id]=x.status});MSG.forEach(function(m){if(m[2])g[m[3]]=m[5]});return{r:r,a:a,i:i,g:g}}
+function badge(){var e=document.getElementById("nc");if(e)e.textContent=pend().length+MSG.filter(function(m){return m[2]}).length+AN.filter(function(x){return x[3]==="À traiter"}).length}
+function diff(){if(!CAN())return;var n=take();
+ if(!snap||uid!==ivcUser.id){snap=n;uid=ivcUser.id;var p=pend().length,u=MSG.filter(function(m){return m[2]}).length,a=AN.filter(function(x){return x[3]==="À traiter"}).length;
+  if(p)ivcAlert({icon:"📋",title:p+" mission(s) en attente",text:"Acceptez ou refusez pour informer le client.",label:"Voir les missions",fn:function(){go("missions")},sticky:true,tag:"init-m"});
+  if(u)ivcAlert({icon:"💬",title:u+" message(s) non lu(s)",text:"Des clients attendent votre réponse.",label:"Ouvrir",fn:function(){go("msg")},sticky:true,tag:"init-g"});
+  if(a)ivcAlert({icon:"🧪",title:a+" analyse(s) à traiter",text:"Des échantillons vous ont été affectés.",label:"Voir",fn:function(){go("analyses")},sticky:true,tag:"init-a"});
+  badge();return}
+ M.forEach(function(m){var id=m[0],old=snap.r[id],now=m[9];
+  if(old===undefined&&now==="pending")ivcAlert({icon:"📋",title:"Nouvelle mission",text:m[1]+" · "+m[2]+" · "+m[6],label:"Répondre",fn:function(){go("missions")},sticky:true,tag:"m"+id});
+  else if(old!==undefined&&old!==now&&now==="cancelled")ivcAlert({icon:"⚠️",title:"Demande annulée par le client",text:m[1]+" · "+m[2],label:"Voir",fn:function(){go("missions")},tag:"m"+id})});
+ AN.forEach(function(x){if(snap.a[x[0]]===undefined)ivcAlert({icon:"🧪",title:"Nouvelle analyse affectée",text:x[1]+" · "+x[2],label:"Voir",fn:function(){go("analyses")},sticky:true,tag:"a"+x[0]})});
+ if(typeof INSP!=="undefined")(INSP||[]).forEach(function(x){var o=snap.i[x.id];if(o===undefined)ivcAlert({icon:"🛡️",title:"Nouvelle inspection affectée",text:(x.establishment_name||"Établissement")+(x.scheduled_at?" · "+new Date(x.scheduled_at).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):""),label:"Voir",fn:function(){go("insp")},sticky:true,tag:"i"+x.id});else if(o!==x.status&&x.status!=="report_submitted"&&x.status!=="in_progress")ivcAlert({icon:"🛡️",title:"Inspection mise à jour",text:(x.establishment_name||"Établissement"),label:"Voir",fn:function(){go("insp")},tag:"i"+x.id})});
+ MSG.forEach(function(m){if(m[2]&&snap.g[m[3]]!==m[5])ivcAlert({icon:"💬",title:"Nouveau message",text:m[0]+" : "+String(m[1]).slice(0,80),label:"Répondre",fn:function(){go("msg")},tag:"g"+m[3]})});
+ snap=n;badge()}
+var _l=ivcLoadVetData;ivcLoadVetData=async function(){var r=await _l.apply(this,arguments);try{diff()}catch(e){}return r};
+setInterval(function(){if(!CAN()){sub=null;return}
+ if(!sub||sub.u!==ivcUser.id)sub={u:ivcUser.id,c:ivcClient.channel("ivc-vet-analyses-"+ivcUser.id).on("postgres_changes",{event:"*",schema:"public",table:"analyses",filter:"assigned_professional_id=eq."+ivcUser.id},function(){ivcLoadVetData().catch(function(){})}).subscribe()};
+ if(!document.hidden&&++tick%15===0)ivcLoadVetData().catch(function(){})},3000);
 })();
 </script>
 </body></html>
