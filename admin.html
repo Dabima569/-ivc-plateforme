@@ -247,7 +247,7 @@ td,th{padding:14px 18px}
 <button data-v="dash" class="on">🏠 Tableau de bord</button>
 <button data-tg="usr">👥 Gestion des utilisateurs <i class="chev" id="chev">⌄</i></button>
 <div id="usr"><button class="sub" data-v="clients">Parents d’animaux</button><button class="sub" data-v="eleveurs">Éleveurs</button><button class="sub" data-v="vets">Vétérinaires</button><button class="sub" data-v="ent">Entreprises vétérinaires</button></div>
-<button data-v="demandes">📋 Demandes &amp; Consultations</button><button data-v="insp">🛡️ Inspections &amp; hygiène</button><button data-v="lims">🧬 Portail LIMS</button><button data-v="messages">💬 Messagerie <span class="nb" id="nmsg" style="display:none;background:#e11d48;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:6px"></span></button><button data-v="audits">🧾 Demandes d’audit</button><button data-v="rdv">📅 Rendez-vous</button><button data-v="boutique">🛒 Boutique &amp; ventes</button><button data-v="labo">🧪 Analyses &amp; Laboratoires</button><button data-v="etab">🏥 Établissements</button><button data-v="suivi">💉 Suivi sanitaire</button><button data-v="vetagrees">✅ Vétérinaires agréés</button><button data-v="pay">💳 Paiements &amp; finances</button><button data-v="staff">👔 Gestion du personnel</button><button data-v="roles">🔑 Rôles &amp; permissions</button><button data-v="sec">🔒 Sécurité &amp; journaux</button><button data-v="rapports">📊 Rapports &amp; Statistiques</button><button data-v="params">⚙️ Paramètres système</button><button data-v="aide">🛟 Assistance IVC</button>
+<button data-v="demandes">📋 Demandes &amp; Consultations</button><button data-v="insp">🛡️ Inspections &amp; hygiène <span class="nb" id="ninsp" style="display:none;background:#e11d48;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:6px"></span></button><button data-v="lims">🧬 Portail LIMS</button><button data-v="messages">💬 Messagerie <span class="nb" id="nmsg" style="display:none;background:#e11d48;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:6px"></span></button><button data-v="audits">🧾 Demandes d’audit <span class="nb" id="naud" style="display:none;background:#e11d48;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:6px"></span></button><button data-v="rdv">📅 Rendez-vous</button><button data-v="boutique">🛒 Boutique &amp; ventes</button><button data-v="labo">🧪 Analyses &amp; Laboratoires</button><button data-v="etab">🏥 Établissements</button><button data-v="suivi">💉 Suivi sanitaire</button><button data-v="vetagrees">✅ Vétérinaires agréés</button><button data-v="pay">💳 Paiements &amp; finances</button><button data-v="staff">👔 Gestion du personnel</button><button data-v="roles">🔑 Rôles &amp; permissions</button><button data-v="sec">🔒 Sécurité &amp; journaux</button><button data-v="rapports">📊 Rapports &amp; Statistiques</button><button data-v="params">⚙️ Paramètres système</button><button data-v="aide">🛟 Assistance IVC</button>
 </nav>
 <div class="sb"><b>🎧 Support Administratif</b>+225 07 16 04 93 47<br>admin@ivc.ci</div>
 </aside>
@@ -404,9 +404,8 @@ function ivcCancelSeen(){try{return JSON.parse(localStorage.getItem("ivc_admin_c
 function ivcCancelBanner(reqs,byId){
  var box=$("#ivc-cancel-banner");if(!box)return;
  var now=Date.now(),seen=ivcCancelSeen();window.IVC_CB_SHOWN=window.IVC_CB_SHOWN||{};
- reqs.forEach(function(x){var p=IVC_PREV_ST[x.id];if(p&&p!=="cancelled"&&x.status==="cancelled")toast("Demande annulée par le client : "+(x.subject||"Demande"));IVC_PREV_ST[x.id]=x.status});
- var list=reqs.filter(function(x){return x.status==="cancelled"&&(x.request_type==="veterinary"||x.request_type==="audit")&&(seen.indexOf(x.id)<0||IVC_CB_SHOWN[x.id])&&x.updated_at&&now-new Date(x.updated_at).getTime()<7*864e5});
- if(!list.length){box.innerHTML="";return}
+ var list=[];reqs.forEach(function(x){var p=IVC_PREV_ST[x.id];if(p&&p!=="cancelled"&&x.status==="cancelled"){toast("Demande annulée par le client : "+(x.subject||"Demande"));if(x.request_type==="veterinary"||x.request_type==="audit")list.push(x)}IVC_PREV_ST[x.id]=x.status});
+ if(!list.length)return;
  var txt=list.slice(0,2).map(function(x){var o=byId[x.owner_id],v=byId[x.assigned_professional_id];return esc(x.subject||"Demande")+" — "+esc(o&&o.full_name||"Client")+" · "+(v&&v.full_name?esc(v.full_name)+" informé":"aucun vétérinaire affecté")+" (annulée le "+esc(ivcFmtDate(x.updated_at))+")"}).join("<br>");
  if(list.length>2)txt+="<br>et "+(list.length-2)+" autre"+(list.length>3?"s":"");
  box.innerHTML='<div class="ivc-cb" role="alert"><span class="ivc-cb-ic" aria-hidden="true">⚠️</span><div class="ivc-cb-tx"><b>Demande annulée par le client</b><small>'+txt+'</small></div><button type="button" class="ivc-cb-go" data-cb="go">Voir les demandes</button><button type="button" class="ivc-cb-x" data-cb="x" aria-label="Fermer l’alerte">×</button></div>';
@@ -950,8 +949,8 @@ function secure(){
  loadLg().then(function(){if(cur==="sec")draw()});
 }
 function alerts(){
- var a=[],w=vets().filter(function(x){return x[0][3]==="w"}).length,nr=R.filter(function(r){return r[5]==="w"&&!r[6]}).length,rs=(T.labo[2]||[]).filter(function(r){return String(r[4]).indexOf("soumis")>-1}).length,ri=INS.filter(function(x){return x.status==="report_submitted"}).length,po=OR.filter(function(o){return o.raw.status==="pending"}).length;
- if(w)a.push(["vetagrees",w+" candidature(s) de vétérinaire à examiner"]);if(nr)a.push(["demandes",nr+" demande(s) non affectée(s) à un vétérinaire"]);if(rs)a.push(["labo",rs+" résultat(s) d’analyse à valider"]);if(ri)a.push(["insp",ri+" rapport(s) d’inspection à examiner"]);if(po)a.push(["pay",po+" paiement(s) de commande en attente"]);
+ var a=[],w=vets().filter(function(x){return x[0][3]==="w"}).length,nr=R.filter(function(r){return r[5]==="w"&&!r[6]}).length,rs=(T.labo[2]||[]).filter(function(r){return String(r[4]).indexOf("soumis")>-1}).length,ri=INS.filter(function(x){return x.status==="report_submitted"}).length,qi=INS.filter(function(x){return x.status==="requested"}).length,qa=AU.filter(function(x){return x.st==="w"}).length,po=OR.filter(function(o){return o.raw.status==="pending"}).length;
+ if(w)a.push(["vetagrees",w+" candidature(s) de vétérinaire à examiner"]);if(nr)a.push(["demandes",nr+" demande(s) non affectée(s) à un vétérinaire"]);if(rs)a.push(["labo",rs+" résultat(s) d’analyse à valider"]);if(qi)a.push(["insp",qi+" demande(s) d’inspection à affecter à un expert"]);if(qa)a.push(["audits",qa+" demande(s) d’audit à traiter"]);if(ri)a.push(["insp",ri+" rapport(s) d’inspection à examiner"]);if(po)a.push(["pay",po+" paiement(s) de commande en attente"]);
  var h=app.querySelector(".hd");if(!h)return;var o=$("#ivc-dash-alerts");if(o)o.remove();
  h.insertAdjacentHTML("afterend",'<div class="pn" id="ivc-dash-alerts" style="margin-bottom:14px"><div class="ph"><h2>Alertes importantes</h2></div>'+(a.length?a.map(function(x){return'<div class="li"><span>⚠️ '+x[1]+'</span><button class="b2" data-v="'+x[0]+'">Ouvrir</button></div>'}).join(""):'<p style="padding:0 16px 14px">Aucune alerte : tout est traité.</p>')+"</div>");
 }
@@ -978,6 +977,16 @@ function ordDiff(){var n={};OR.forEach(function(o){n[o.id]=o.raw.status});if(!OS
   else if(old!==s&&s==="confirmed")ivcAlert({icon:"💳",title:"Paiement reçu",text:o.who+" · "+fm(o.amt)+" FCFA",label:"Voir",fn:go,tag:"o"+o.id});
   else if(old!==s&&s==="cancelled")ivcAlert({icon:"⚠️",title:"Commande annulée",text:o.who+" · "+fm(o.amt)+" FCFA",label:"Voir",fn:go,tag:"o"+o.id})});OSN=n}
 var _la=ivcLoadAdminData;ivcLoadAdminData=async function(){var r=await _la.apply(this,arguments);try{ordDiff()}catch(e){}return r};
+var RQS=null;
+function reqDiff(){var n={};INS.forEach(function(x){if(x.status==="requested")n["i"+x.id]=x});AU.forEach(function(x){if(x.st==="w")n["a"+x.id]=x});
+ var ci=INS.filter(function(x){return x.status==="requested"}).length,ca=AU.filter(function(x){return x.st==="w"}).length;
+ [["ninsp",ci],["naud",ca]].forEach(function(p){var el=document.getElementById(p[0]);if(el){el.textContent=p[1];el.style.display=p[1]?"inline-block":"none"}});
+ if(!RQS){RQS=n;return}
+ Object.keys(n).forEach(function(k){if(RQS[k])return;var go=function(){var b=document.querySelector('[data-v="'+(k[0]==="i"?"insp":"audits")+'"]');if(b)b.click()};
+  if(k[0]==="i"){var x=n[k];ivcAlert({icon:"🛡️",title:"Nouvelle demande d’inspection",text:(x.establishment_name||"Établissement")+" · "+(x.owner_name||"Client"),label:"Affecter",fn:go,sticky:true,tag:k})}
+  else{var y=n[k];ivcAlert({icon:"🧾",title:"Nouvelle demande d’audit",text:(y.who||"Demandeur")+" · "+(y.obj||"Audit sanitaire"),label:"Voir",fn:go,sticky:true,tag:k})}});
+ RQS=n}
+var _lb=ivcLoadAdminData;ivcLoadAdminData=async function(){var r=await _lb.apply(this,arguments);try{reqDiff()}catch(e){}return r};
 var _sub=null,_tk=0;setInterval(function(){if(typeof ivcUser==="undefined"||!ivcUser||typeof ivcClient==="undefined"||!ivcClient){_sub=null;return}
  if(!_sub||_sub.u!==ivcUser.id)_sub={u:ivcUser.id,c:ivcClient.channel("ivc-admin-orders-"+ivcUser.id).on("postgres_changes",{event:"*",schema:"public",table:"purchases"},function(){ivcLoadAdminData().catch(function(){})}).subscribe()};
  if(!document.hidden&&++_tk%15===0)ivcLoadAdminData().catch(function(){})},3000);
