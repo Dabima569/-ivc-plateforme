@@ -5128,33 +5128,46 @@ body .sh-fbar span{flex:none!important}
 .sh-lnk:last-child{border-bottom:0}
 </style>
 <script id="ivc-scroll-guard">
-/* Garde de défilement : si la page saute tout en haut sans action de l'utilisateur
-   (capture d'écran, changement de barre système, rechargement par le navigateur), la position est rétablie. */
+/* Garde de défilement v2 : page principale ET écrans plein cadre (boutique, rendez-vous…).
+   Si le défilement saute en haut sans action de l'utilisateur (capture d'écran, rechargement par le navigateur),
+   la position est rétablie. Allège aussi les animations 3D quand un écran plein cadre est ouvert. */
 (function(){
- if(window.__ivcScrollGuard)return;window.__ivcScrollGuard=true;
- var SK='ivc-scroll-y',t0=Date.now(),lastUser=0,lastNav=0,stable=0,timer=null,saveT=0,_st=window.scrollTo;
- function calm(){var n=Date.now();return n-lastUser>2500&&n-lastNav>2500}
- function blocked(){var d=document;return d.body.classList.contains('ivc-view-active')||d.body.classList.contains('ivc-menu-scroll-locked')||d.documentElement.classList.contains('ivc-menu-scroll-locked')||!!d.querySelector('.ivc-view.is-open')}
- ['touchstart','touchmove','pointerdown','mousedown','wheel','keydown'].forEach(function(e){addEventListener(e,function(){lastUser=Date.now()},{passive:true,capture:true})});
- ['hashchange','popstate'].forEach(function(e){addEventListener(e,function(){lastNav=Date.now()})});
- window.scrollTo=function(){lastNav=Date.now();return _st.apply(window,arguments)};
- var _sv=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){lastNav=Date.now();return _sv.apply(this,arguments)};
- function save(){var n=Date.now();if(n-saveT<400)return;saveT=n;try{sessionStorage.setItem(SK,JSON.stringify({y:stable,t:n}))}catch(e){}}
- addEventListener('scroll',function(){
-  var y=window.scrollY||window.pageYOffset||0;
-  if(y>5){if(timer){clearTimeout(timer);timer=null}if(!calm()){stable=y;save()}return}
-  if(stable>=200&&calm()&&!blocked()&&!timer){
-   var target=stable;
-   timer=setTimeout(function(){timer=null;if((window.scrollY||0)<=5&&calm()&&!blocked())_st.call(window,{top:target,left:0,behavior:'instant'})},1500);
+ if(window.__ivcScrollGuard2)return;window.__ivcScrollGuard2=true;
+ var SK='ivc-scroll-v2',t0=Date.now(),lastUser=0,lastNav=0,S={},T={},saveT=0,_st=window.scrollTo,_raf=window.requestAnimationFrame;
+ function now(){return Date.now()}
+ function calm(){var n=now();return n-lastUser>2500&&n-lastNav>2500}
+ function viewOpen(){return document.body.classList.contains('ivc-view-active')}
+ ['touchstart','touchmove','pointerdown','mousedown','wheel','keydown','input'].forEach(function(e){addEventListener(e,function(){lastUser=now()},{passive:true,capture:true})});
+ ['hashchange','popstate'].forEach(function(e){addEventListener(e,function(){lastNav=now()})});
+ window.scrollTo=function(){lastNav=now();return _st.apply(window,arguments)};
+ var _sv=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){lastNav=now();return _sv.apply(this,arguments)};
+ /* Animations 3D : cadence réduite quand un écran plein cadre les recouvre (moins de mémoire et de chauffe sur iPhone) */
+ window.requestAnimationFrame=function(cb){if(viewOpen()&&!window.__ivcFullRaf)return setTimeout(function(){cb(performance.now())},450);return _raf.call(window,cb)};
+ function key(t){if(t===document||t===document.documentElement||t===document.body||t===window)return'w';return t&&t.classList&&t.classList.contains('ivc-view')&&t.id?t.id:null}
+ function pos(k){if(k==='w')return window.scrollY||window.pageYOffset||0;var e=document.getElementById(k);return e?e.scrollTop:0}
+ function setPos(k,y){if(k==='w')_st.call(window,{top:y,left:0,behavior:'instant'});else{var e=document.getElementById(k);if(e&&e.classList.contains('is-open'))e.scrollTop=y}}
+ function save(){var n=now();if(n-saveT<400)return;saveT=n;try{sessionStorage.setItem(SK,JSON.stringify({h:location.hash,t:n,s:S}))}catch(e){}}
+ function relevant(k){return k==='w'?!viewOpen()&&!document.body.classList.contains('ivc-menu-scroll-locked')&&!document.documentElement.classList.contains('ivc-menu-scroll-locked'):!!(document.getElementById(k)&&document.getElementById(k).classList.contains('is-open'))}
+ document.addEventListener('scroll',function(e){
+  var k=key(e.target);if(!k)return;var y=pos(k),st=S[k]||(S[k]=0);
+  if(y>5){if(T[k]){clearTimeout(T[k]);T[k]=null}if(!calm()){S[k]=y;save()}return}
+  if(S[k]>=200&&calm()&&relevant(k)&&!T[k]){
+   var target=S[k];
+   T[k]=setTimeout(function(){T[k]=null;if(pos(k)<=5&&calm()&&relevant(k))setPos(k,target)},1500);
   }
- },{passive:true});
- /* Rechargement par le navigateur (mémoire faible, capture d'écran) : retour à la même position */
+ },{passive:true,capture:true});
+ /* Rechargement de la page par le navigateur : retour à la même position */
  try{
   var nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{},raw=sessionStorage.getItem(SK),sv=raw&&JSON.parse(raw);
-  if(sv&&sv.y>=200&&Date.now()-sv.t<15*60*1000&&!location.hash&&(nav.type==='reload'||nav.type==='back_forward')){
+  if(sv&&now()-sv.t<15*60*1000&&sv.h===location.hash&&(nav.type==='reload'||nav.type==='back_forward')){
    var tries=0,iv=setInterval(function(){
-    tries++;if(lastUser>t0||tries>40){clearInterval(iv);return}
-    if(document.documentElement.scrollHeight>=sv.y+innerHeight*.6){_st.call(window,{top:sv.y,left:0,behavior:'instant'});stable=sv.y;clearInterval(iv)}
+    tries++;if(lastUser>t0||tries>48){clearInterval(iv);return}
+    var done=true;
+    Object.keys(sv.s).forEach(function(k){var y=sv.s[k];if(!(y>=200))return;
+     if(k==='w'){if(location.hash||viewOpen())return;if(document.documentElement.scrollHeight>=y+innerHeight*.6)_st.call(window,{top:y,left:0,behavior:'instant'});else done=false}
+     else{var e=document.getElementById(k);if(!e||!e.classList.contains('is-open'))return;if(e.scrollHeight>=y+e.clientHeight*.6){e.scrollTop=y;S[k]=y}else done=false}
+    });
+    if(done)clearInterval(iv);
    },250);
   }
  }catch(e){}
@@ -6110,8 +6123,8 @@ function tot(){var t=0,u=0;for(var k in C){var p=P[k];if(!p)continue;if(p.p===nu
 function ctl(p){var n=C[p.i]||0;if(p.id&&p.stock<=0)return'<button class="sh-add" disabled>Rupture</button>';return n?'<div class="sh-step"><button data-dec="'+p.i+'" aria-label="Moins">−</button><b>'+n+'</b><button data-inc="'+p.i+'" aria-label="Plus">+</button></div>':'<button class="sh-add" data-add="'+p.i+'">Ajouter au panier</button>'}
 function pf(n){var m=/\s*FCFA\s*$/.test(n);return'<span>'+n.replace(/\s*FCFA\s*$/,'')+'</span>'+(m?'<sup>FCFA</sup>':'')}
 function ctlG(p){var n=C[p.i]||0;if(p.id&&p.stock<=0)return'<button class="sh-add" disabled aria-label="Rupture">×</button>';return n?'<div class="sh-step"><button data-dec="'+p.i+'" aria-label="Moins">−</button><b>'+n+'</b><button data-inc="'+p.i+'" aria-label="Plus">+</button></div>':'<button class="sh-add" data-add="'+p.i+'" aria-label="Ajouter au panier">+</button>'}
-var F={stock:false,min:'',max:''},POP={},DAY=864e5;
-function list(){var r=P.filter(function(p){return(!cat||p.c===cat)&&(!q||(p.n+' '+p.d).toLowerCase().indexOf(q)>-1)&&(!F.stock||(p.id&&p.stock>0))&&(F.min===''||(p.p!==null&&p.p>=F.min))&&(F.max===''||(p.p!==null&&p.p<=F.max))});
+var FL={stock:false,min:'',max:''},POP={},DAY=864e5;
+function list(){var r=P.filter(function(p){return(!cat||p.c===cat)&&(!q||(p.n+' '+p.d).toLowerCase().indexOf(q)>-1)&&(!FL.stock||(p.id&&p.stock>0))&&(FL.min===''||(p.p!==null&&p.p>=FL.min))&&(FL.max===''||(p.p!==null&&p.p<=FL.max))});
  if(sort==='pop')r.sort(function(a,b){return(POP[b.id]||0)-(POP[a.id]||0)});
  if(sort==='az')r.sort(function(a,b){return a.n.localeCompare(b.n,'fr')});
  if(sort==='pa'||sort==='pd')r.sort(function(a,b){var x=a.p===null?1e12:a.p,y=b.p===null?1e12:b.p;return sort==='pa'?x-y:y-x});return r}
@@ -6222,7 +6235,7 @@ function steps(){return'<section class="sh2-sec"><div class="sh2-sh"><h2>Comment
 function trust(){return'<section class="sh2-sec"><div class="sh2-trust"><div><span>📦</span><b>Stock en direct</b><small>Les quantités affichées sont celles du magasin.</small></div><div><span>🏬</span><b>Livraison ou retrait</b><small>Chez vous ou au laboratoire IVC.</small></div><div><span>💬</span><b>Assistance IVC</b><small>Une question ? Le bouton en bas de l’écran vous met en relation.</small></div></div></section>'}
 function faq(){return'<section class="sh2-sec"><div class="sh2-sh"><h2>Questions fréquentes</h2></div><div class="sh2-faq">'+FAQ.map(function(f){return'<details><summary>'+esc(f[0])+'</summary><p>'+esc(f[1])+'</p></details>'}).join('')+'</div></section>'}
 function sections(){var h=$('sh-head'),f=$('sh-foot'),fl=$('sh-filters');if(!h||!f)return;var home=!cat&&!q,cr0=$('sh-car'),dt0=$('sh-dots');if(cr0)cr0.style.display=home?'':'none';if(dt0)dt0.style.display=home?'':'none';
- fl.hidden=home&&!F.stock&&F.min===''&&F.max==='';
+ fl.hidden=home&&!FL.stock&&FL.min===''&&FL.max==='';
  if(q&&!cat){h.innerHTML='';f.innerHTML='';return}
  if(home){h.innerHTML=tiles()+sRow('Produits populaires','Les plus commandés',popList('',8),'POPULAIRE')+sRow('Nouveautés','Récemment ajoutés',newList('',8),'NOUVEAU')+steps()+'<div class="sh2-sh all"><h2>Tous les produits</h2></div>';f.innerHTML=trust()+faq();return}
  var cr=function(p){return POP[p.id]>0?'POPULAIRE':'NOUVEAU'},others=P.filter(function(p){return p.id&&p.stock>0&&p.c!==cat}).sort(function(a,b){return(POP[b.id]||0)-(POP[a.id]||0)||new Date(b.cr||0)-new Date(a.cr||0)}).slice(0,8);
@@ -6231,9 +6244,9 @@ function sections(){var h=$('sh-head'),f=$('sh-foot'),fl=$('sh-filters');if(!h||
 async function popLoad(){try{var D=window.IVC&&window.IVC.db;if(!D)return;var r=await D.rpc('ivc_shop_popular',{p_limit:30});if(r.data){POP={};r.data.forEach(function(x){POP[x.product_id]=Number(x.units)});draw()}}catch(e){}}
 function setCat(c){cat=c;[].forEach.call(document.querySelectorAll('#sh-chips button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.cat===c))});draw()}
 V.addEventListener('click',function(e){var t=e.target.closest('[data-gocat]');if(!t||!V.contains(t))return;setCat(t.dataset.gocat);var g=$('sh-chips');if(g)g.scrollIntoView({behavior:'smooth',block:'start'})});
-V.addEventListener('change',function(e){var i=e.target&&e.target.id;if(i==='sh2-stock'){F.stock=e.target.checked;draw()}else if(i==='sh2-min'||i==='sh2-max'){var v=e.target.value.trim();F[i==='sh2-min'?'min':'max']=v===''?'':Math.max(0,+v);draw()}});
-V.addEventListener('click',function(e){if(e.target&&e.target.id==='sh2-reset'){F={stock:false,min:'',max:''};$('sh2-stock').checked=false;$('sh2-min').value='';$('sh2-max').value='';draw()}});
-draw();badge();loadLive();setInterval(function(){if(V.classList.contains('is-open'))loadLive()},30000);
+V.addEventListener('change',function(e){var i=e.target&&e.target.id;if(i==='sh2-stock'){FL.stock=e.target.checked;draw()}else if(i==='sh2-min'||i==='sh2-max'){var v=e.target.value.trim();FL[i==='sh2-min'?'min':'max']=v===''?'':Math.max(0,+v);draw()}});
+V.addEventListener('click',function(e){if(e.target&&e.target.id==='sh2-reset'){FL={stock:false,min:'',max:''};$('sh2-stock').checked=false;$('sh2-min').value='';$('sh2-max').value='';draw()}});
+draw();badge();loadLive();setInterval(function(){if(!document.hidden&&V.classList.contains('is-open'))loadLive()},30000);
  var ac=$('sh-acc');if(ac)ac.addEventListener('click',function(){var b=document.querySelector('.login-btn,.ivc-menu-login');if(b)b.click();else if(window.ivcOpenAuth)window.ivcOpenAuth('login')});
  var sb=$('sh-sb');if(sb)sb.addEventListener('click',function(){$('sh-q').blur();var g=$('sh-grid');if(g)g.scrollIntoView({behavior:'smooth',block:'start'})});
  var car=$('sh-car'),dots=[].slice.call(document.querySelectorAll('#sh-dots i')),ci=0,timer;
