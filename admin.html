@@ -699,7 +699,7 @@ document.addEventListener("input",function(e){var i=e.target.id;if(i==="tr-q")TS
  function clearMarkers(){Object.keys(markers).forEach(function(k){map&&map.removeLayer(markers[k])});markers={}}
  async function getPositions(){if(!selected)return;var q=await client.from('ivc_onsite_locations').select('user_id,latitude,longitude,accuracy_m,recorded_at').eq('request_id',selected);if(q.error){say('Lecture GPS indisponible : '+q.error.message);return}clearMarkers();var found={vet:false,client:false},people={};if(MODE==='admin'&&q.data&&q.data.length){var ids=q.data.map(function(x){return x.user_id});var pr=await client.from('profiles').select('id,full_name,role').in('id',ids);(pr.data||[]).forEach(function(x){people[x.id]=x})}(q.data||[]).forEach(function(p){var mine=p.user_id===session.user.id,person=people[p.user_id]||{},role=MODE==='admin'?(person.role==='veterinaire'?'Vétérinaire':(person.role==='client'||person.role==='proprietaire'||person.role==='eleveur'?'Client':'Utilisateur')):(mine?(MODE==='vet'?'Vétérinaire':'Client'):(MODE==='vet'?'Client':'Vétérinaire'));if(role==='Vétérinaire')found.vet=true;if(role==='Client')found.client=true;putMarker(p.user_id,p.latitude,p.longitude,(person.full_name?person.full_name+' · ':'')+role+' · précision ±'+Math.round(p.accuracy_m||0)+' m');});if(!fitted){var ks=Object.keys(markers).map(function(k){return markers[k].getLatLng()});if(ks.length&&map){if(ks.length===1)map.setView(ks[0],15);else map.fitBounds(L.latLngBounds(ks),{padding:[40,40],maxZoom:16});fitted=true;setTimeout(function(){map.invalidateSize()},100)}}if(!q.data||!q.data.length)say('Aucune position partagée pour le moment.');else say((found.vet?'Position du vétérinaire reçue. ':'')+(found.client?'Position du client reçue. ':'')+'Mise à jour en temps réel.');}
  async function loadRequests(){var q=client.from('requests').select('id,subject,description,status,field_status,eta_at,owner_id,assigned_professional_id,is_onsite,created_at').eq('is_onsite',true).in('status',['accepted','in_progress']).order('created_at',{ascending:false});if(MODE==='client')q=q.eq('owner_id',session.user.id);if(MODE==='vet')q=q.eq('assigned_professional_id',session.user.id);var res=await q;if(res.error)throw res.error;requests=res.data||[];var sel=$('ivc-gps-request');sel.innerHTML=requests.length?requests.map(function(r){return '<option value="'+esc(r.id)+'">'+esc(r.subject||'Intervention')+' — '+esc(statusText(r))+(r.eta_at?' · Arrivée estimée '+esc(new Date(r.eta_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})):'')+'</option>'}).join(''):'<option value="">Aucune intervention active</option>';var prevSel=selected;selected=(prevSel&&requests.some(function(r){return r.id===prevSel}))?prevSel:(sel.value||null);if(selected)sel.value=selected;if(prevSel&&selected!==prevSel){stopWatch();fitted=false}renderActions();if(selected){await getPositions();if(subscribedFor!==selected)subscribe()}else{stopWatch();clearMarkers();say('Aucune intervention active à suivre.');}}
- function renderActions(){var a=$('ivc-gps-actions');a.innerHTML='';if(MODE==='admin'){var b=document.createElement('button');b.textContent='Actualiser les positions';b.onclick=getPositions;a.appendChild(b);return}if(!selected)return;var start=document.createElement('button');start.textContent='Partager ma position';start.onclick=startShare;a.appendChild(start);var stop=document.createElement('button');stop.textContent='Arrêter le partage';stop.className='alt';stop.onclick=stopShare;a.appendChild(stop);var note=document.createElement('span');note.style.cssText='font-size:11px;color:#65766d;align-self:center';note.textContent='Le partage utilise le GPS de cet appareil.';a.appendChild(note)}
+ function renderActions(){var a=$('ivc-gps-actions');a.innerHTML='';var rf=document.createElement('button');rf.type='button';rf.textContent=MODE==='admin'?'Actualiser les positions':'Actualiser la position';rf.onclick=function(){rf.disabled=true;var t=rf.textContent;rf.textContent='Actualisation…';Promise.resolve(selected?getPositions():loadRequests()).catch(function(){}).then(function(){setTimeout(function(){rf.disabled=false;rf.textContent=t},700)})};a.appendChild(rf);if(MODE==='admin')return;if(!selected)return;var start=document.createElement('button');start.textContent='Partager ma position';start.onclick=startShare;a.appendChild(start);var stop=document.createElement('button');stop.textContent='Arrêter le partage';stop.className='alt';stop.onclick=stopShare;a.appendChild(stop);var note=document.createElement('span');note.style.cssText='font-size:11px;color:#65766d;align-self:center';note.textContent='Le partage utilise le GPS de cet appareil.';a.appendChild(note)}
  function subscribe(){if(channel){client.removeChannel(channel);channel=null}subscribedFor=selected;channel=client.channel('ivc-gps-'+selected).on('postgres_changes',{event:'*',schema:'public',table:'ivc_onsite_locations',filter:'request_id=eq.'+selected},getPositions).subscribe()}
  function startShare(){if(!navigator.geolocation){say('La géolocalisation n’est pas disponible sur cet appareil.');return}if(!selected){say('Sélectionnez une intervention active.');return}say('Demande d’autorisation GPS…');stopWatch();var shareReq=selected;watch=navigator.geolocation.watchPosition(async function(pos){var now=Date.now();if(now-lastWrite<8000)return;lastWrite=now;var payload={request_id:shareReq,user_id:session.user.id,latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracy_m:pos.coords.accuracy,heading:pos.coords.heading,speed_mps:pos.coords.speed,recorded_at:new Date().toISOString()};var r=await client.from('ivc_onsite_locations').upsert(payload,{onConflict:'request_id,user_id'});if(r.error){say('Enregistrement GPS refusé : '+r.error.message);stopWatch();return}putMarker(session.user.id,payload.latitude,payload.longitude,MODE==='vet'?'Vétérinaire (vous)':'Client (vous)');say('Votre position est partagée. Vous pouvez arrêter à tout moment.');},function(err){say('GPS : '+err.message+'. Vérifiez les autorisations et utilisez HTTPS.');stopWatch();},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});}
  async function stopShare(){stopWatch();if(selected){var r=await client.from('ivc_onsite_locations').delete().eq('request_id',selected).eq('user_id',session.user.id);if(r.error){say('Arrêt du partage : '+r.error.message);return}}say('Partage de votre position arrêté.');await getPositions()}
@@ -1044,6 +1044,120 @@ window.ivcAlert=function(o){
  if(document.hidden){unread++;document.title="("+unread+") "+base;try{if("Notification" in window&&Notification.permission==="granted")new Notification(o.title,{body:o.text||""})}catch(e){}}
 };
 document.addEventListener("visibilitychange",function(){if(!document.hidden){unread=0;document.title=base}});
+})();
+</script>
+
+<style id="ivc-gps-tidy">
+/* ===== Panneau « Suivi GPS » : fenêtre rangée, déplaçable, réductible ===== */
+#ivc-gps-panel{box-sizing:border-box;position:fixed!important;left:12px!important;right:12px!important;top:auto!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:560px;margin-left:auto;margin-right:auto;max-height:min(88dvh,700px)!important;overflow-y:auto;overscroll-behavior:contain;padding:18px;border:0;border-radius:24px;box-shadow:0 0 0 100vmax rgba(4,28,18,.5),0 24px 60px rgba(0,0,0,.28);font-size:15px;line-height:1.45}
+#ivc-gps-panel.ivc-gps-open{display:flex!important;flex-direction:column;gap:12px}
+#ivc-gps-panel h3{margin:0;padding-right:96px;font-size:20px;line-height:1.25;color:#0b3d27;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#ivc-gps-panel p{margin:0;font-size:14px;color:#5c6f65}
+#ivc-gps-panel label{display:block;margin:2px 0 -6px;font-size:14px;color:#2c4a3b}
+#ivc-gps-panel select{margin:0;padding:13px 14px;font-size:15px;border-radius:14px;background:#f5faf7;border:1px solid #cfe0d6}
+#ivc-gps-panel .gps-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0}
+#ivc-gps-panel .gps-actions:empty{display:none}
+#ivc-gps-panel .gps-actions button{min-height:46px;border-radius:14px;font-size:15px}
+#ivc-gps-panel .gps-actions button:disabled{opacity:.7}
+#ivc-gps-panel .gps-status{margin:0;padding:11px 13px;border-radius:14px;font-size:14px;line-height:1.4}
+#ivc-gps-map{flex:none;height:clamp(190px,30dvh,300px)!important;margin:0!important;border-radius:16px}
+#ivc-gps-panel:has(#ivc-gps-request option[value=""]:only-child) #ivc-gps-map{height:150px!important}
+#ivc-gps-close,#ivc-gps-min{position:absolute;top:12px;float:none!important;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#eef4f0!important;color:#2c4a3b!important;font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer}
+#ivc-gps-close{right:12px}
+#ivc-gps-min{right:58px}
+.ivc-gps-grip{flex:none;align-self:center;width:64px;height:24px;margin:-10px 0 -12px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.ivc-gps-grip::before{content:"";width:44px;height:5px;border-radius:3px;background:#c4d3ca}
+#ivc-gps-panel.ivc-gps-drag,#ivc-gps-panel.ivc-gps-drag h3,#ivc-gps-panel.ivc-gps-drag .ivc-gps-grip{cursor:grabbing}
+/* Fenêtre déplacée ou réduite : le fond n'est plus assombri, la page reste utilisable */
+#ivc-gps-panel.ivc-gps-moved,#ivc-gps-panel.ivc-gps-min{box-shadow:0 14px 40px rgba(0,0,0,.34)!important}
+#ivc-gps-panel.ivc-gps-open.ivc-gps-min{flex-direction:row!important;align-items:center;gap:8px!important;left:12px!important;right:auto!important;width:auto!important;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:999px;overflow:visible}
+#ivc-gps-panel.ivc-gps-min>*:not(h3):not(#ivc-gps-close):not(#ivc-gps-min){display:none!important}
+#ivc-gps-panel.ivc-gps-min h3{font-size:14px!important;padding-right:6px!important;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#ivc-gps-panel.ivc-gps-min #ivc-gps-close,#ivc-gps-panel.ivc-gps-min #ivc-gps-min{position:static!important;flex:none;width:34px;height:34px}
+#ivc-gps-panel.ivc-gps-min h3{order:1}#ivc-gps-panel.ivc-gps-min #ivc-gps-min{order:2}#ivc-gps-panel.ivc-gps-min #ivc-gps-close{order:3}
+
+/* ===== Menu latéral : stable et adaptatif (administration et vétérinaire) ===== */
+.side{top:0!important;bottom:auto!important;height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));scrollbar-width:thin}
+.side .nav button{-webkit-tap-highlight-color:transparent}
+.side .nav button:focus{outline:none}
+.side .nav button:focus-visible{outline:2px solid #6ee7b7;outline-offset:-2px}
+@media (hover:none){.side .nav button:not(.on):hover{background:none;color:#d3eadf;transform:none}}
+.ivc-scrim{position:fixed;inset:0;background:rgba(3,25,18,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:29;-webkit-tap-highlight-color:transparent}
+.ivc-scrim.on{opacity:1;pointer-events:auto}
+@media(max-width:860px){.side{width:min(86vw,320px)!important;max-width:100vw;will-change:transform}.side.open{box-shadow:0 0 40px rgba(0,0,0,.45)!important}}
+@media (prefers-reduced-motion:reduce){.side,.ivc-scrim{transition:none!important}}
+html.ivc-nolock,html.ivc-nolock body{overflow:hidden}
+</style>
+<script id="ivc-gps-tidy-js">
+(function(){
+  /* ---------- Menu latéral ---------- */
+  var side=document.getElementById('side');
+  if(side){
+    var scrim=document.createElement('div');scrim.className='ivc-scrim';document.body.appendChild(scrim);
+    var mq=window.matchMedia('(max-width:860px)');
+    var sync=function(){var open=side.classList.contains('open')&&mq.matches;scrim.classList.toggle('on',open);document.documentElement.classList.toggle('ivc-nolock',open)};
+    new MutationObserver(sync).observe(side,{attributes:true,attributeFilter:['class']});
+    var closeSide=function(){side.classList.remove('open');sync()};
+    scrim.addEventListener('click',closeSide);
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&side.classList.contains('open'))closeSide()});
+    if(mq.addEventListener)mq.addEventListener('change',closeSide);else if(mq.addListener)mq.addListener(closeSide);
+  }
+  /* ---------- Panneau GPS ---------- */
+  var P=null,drag=null,fullW=null;
+  function setPos(l,t,w){
+    var s=P.style;s.setProperty('left',l+'px','important');s.setProperty('top',t+'px','important');
+    s.setProperty('right','auto','important');s.setProperty('bottom','auto','important');
+    s.setProperty('margin','0','important');if(w)s.setProperty('width',w+'px','important');
+  }
+  function clamp(l,t,w,h){var vw=window.innerWidth,vh=window.innerHeight;return [Math.min(Math.max(8,l),Math.max(8,vw-w-8)),Math.min(Math.max(8,t),Math.max(8,vh-Math.min(h,vh-16)-8))]}
+  function resetPos(){['left','top','right','bottom','width','margin'].forEach(function(k){P.style.removeProperty(k)});P.classList.remove('ivc-gps-moved','ivc-gps-min');var m=document.getElementById('ivc-gps-min');if(m){m.textContent='–';m.setAttribute('aria-label','Réduire')}fullW=null}
+  function toggleMin(){
+    var m=document.getElementById('ivc-gps-min'),mini=!P.classList.contains('ivc-gps-min');
+    if(mini){fullW=P.getBoundingClientRect().width;P.style.removeProperty('width');P.classList.add('ivc-gps-min');m.textContent='▢';m.setAttribute('aria-label','Agrandir')}
+    else{P.classList.remove('ivc-gps-min');m.textContent='–';m.setAttribute('aria-label','Réduire');if(P.classList.contains('ivc-gps-moved')&&fullW){var r=P.getBoundingClientRect(),c=clamp(r.left,r.top,fullW,r.height);setPos(c[0],c[1],fullW)}
+      setTimeout(function(){if(window.__ivcGpsMap)window.__ivcGpsMap.invalidateSize()},150)}
+  }
+  function setup(){
+    P=document.getElementById('ivc-gps-panel');if(!P||P.dataset.ivcChrome)return false;P.dataset.ivcChrome='1';
+    var grip=document.createElement('div');grip.className='ivc-gps-grip';grip.setAttribute('aria-hidden','true');P.insertBefore(grip,P.firstChild);
+    var close=document.getElementById('ivc-gps-close');
+    var m=document.createElement('button');m.type='button';m.id='ivc-gps-min';m.textContent='–';m.setAttribute('aria-label','Réduire');
+    if(close)close.insertAdjacentElement('afterend',m);else P.appendChild(m);
+    m.addEventListener('click',toggleMin);
+    if(close)close.addEventListener('click',resetPos);
+    P.addEventListener('pointerdown',function(e){
+      if(e.button&&e.button!==0)return;var t=e.target;
+      if(!t.closest||!t.closest('.ivc-gps-grip,h3'))return;
+      var r=P.getBoundingClientRect();
+      drag={x:e.clientX,y:e.clientY,l:r.left,t:r.top,w:r.width,h:r.height,moved:false,id:e.pointerId,mini:P.classList.contains('ivc-gps-min')};
+      try{P.setPointerCapture(e.pointerId)}catch(_){}
+    });
+    P.addEventListener('pointermove',function(e){
+      if(!drag||e.pointerId!==drag.id)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      if(!drag.moved){if(Math.abs(dx)+Math.abs(dy)<6)return;drag.moved=true;P.classList.add('ivc-gps-drag','ivc-gps-moved')}
+      var c=clamp(drag.l+dx,drag.t+dy,drag.w,drag.h);setPos(c[0],c[1],drag.mini?0:drag.w);e.preventDefault();
+    });
+    var end=function(e){
+      if(!drag||e.pointerId!==drag.id)return;var d=drag;drag=null;P.classList.remove('ivc-gps-drag');
+      try{P.releasePointerCapture(e.pointerId)}catch(_){}
+      if(!d.moved&&d.mini)toggleMin();      /* toucher la pastille réduite la rouvre */
+    };
+    P.addEventListener('pointerup',end);P.addEventListener('pointercancel',end);
+    window.addEventListener('resize',function(){if(!P.classList.contains('ivc-gps-moved'))return;var r=P.getBoundingClientRect(),c=clamp(r.left,r.top,r.width,r.height);setPos(c[0],c[1],P.classList.contains('ivc-gps-min')?0:r.width)});
+    return true;
+  }
+  if(!setup()){var ob=new MutationObserver(function(){if(setup())ob.disconnect()});ob.observe(document.documentElement,{childList:true,subtree:true})}
+  /* ---------- Clics ---------- */
+  document.addEventListener('click',function(e){
+    var t=e.target;if(!t||!t.closest)return;
+    /* Ouvrir le suivi GPS referme le menu latéral */
+    if(t.closest('[data-ivc-gps-entry]')){var sd=document.getElementById('side');if(sd){sd.classList.remove('open');sd.dispatchEvent(new Event('ivc-sync'))}return}
+    /* Toucher en dehors du panneau le ferme, sauf s'il est déplacé ou réduit */
+    var p=document.getElementById('ivc-gps-panel');
+    if(!p||!p.classList.contains('ivc-gps-open')||p.contains(t))return;
+    if(p.classList.contains('ivc-gps-moved')||p.classList.contains('ivc-gps-min'))return;
+    var c=document.getElementById('ivc-gps-close');if(c)c.click();
+  },true);
 })();
 </script>
 </body></html>
