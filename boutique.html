@@ -117,7 +117,7 @@
   <button data-view="shipments"><span class="ico">🚚</span>Livraisons</button>
   <button data-view="settings"><span class="ico">⚙</span>Paramètres</button>
  </nav>
- <div class="sidebar-bottom"><button class="nav" style="width:100%" onclick="logout()"><span class="ico">↪</span>Déconnexion</button><div class="profile-mini"><div class="avatar">RB</div><div><b>Responsable Boutique</b><small>Compte actif</small></div></div></div>
+ <div class="sidebar-bottom"><button type="button" class="logout" onclick="logout()"><span class="ico">↪</span>Déconnexion</button><div class="profile-mini"><div class="avatar">RB</div><div><b>Responsable Boutique</b><small>Compte actif</small></div></div></div>
 </aside><div class="mobile-overlay" id="overlay" onclick="toggleMenu()"></div>
 <main class="main">
 <header class="topbar"><div class="top-left"><button class="hamb" onclick="toggleMenu()">☰</button><div class="search"><span>⌕</span><input id="globalSearch" placeholder="Rechercher un produit, une commande…"></div></div><div class="top-actions"><button class="iconbtn" onclick="showNotifications()" title="Notifications">♧<i class="dot"></i></button><div class="topuser"><div class="avatar">RB</div><div class="usertext"><b>Responsable Boutique</b><small>Espace professionnel</small></div><span>⌄</span></div></div></header>
@@ -560,6 +560,45 @@ async function actLive(){var el=document.getElementById("actList");if(!el)return
  ev.sort(function(a,b){return b.t-a.t});ev=ev.slice(0,6);
  el.innerHTML=ev.length?ev.map(function(x){return'<div class="activity-row"><i class="activity-dot" style="background:'+x.c+'"></i><div><b>'+x.h+"</b><small>"+ago(x.t)+" · "+x.s+"</small></div></div>"}).join(""):'<p class="empty">Aucune activité pour le moment.</p>'}
 boot();
+})();
+</script>
+
+<style id="ivc-side-fix">
+/* ===== Menu latéral boutique : stable et adaptatif ===== */
+.sidebar{height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#2a6a60 transparent}
+.sidebar-bottom{position:sticky;bottom:0;margin-top:auto;background:var(--dark);padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));z-index:2}
+/* Surlignage vert : uniquement l'élément actif (le survol ne « colle » plus au toucher) */
+.nav button{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+.nav button:hover{background:transparent;color:#c4dcd6}
+.nav button:focus{outline:none}
+.nav button:focus-visible{outline:2px solid #7bd79e;outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.nav button:not(.active):hover{background:rgba(255,255,255,.09);color:#fff}}
+.nav button.active,.nav button.active:hover{background:var(--green);color:#fff}
+/* Déconnexion */
+.sidebar-bottom .logout{width:100%;display:flex;align-items:center;gap:12px;background:transparent;color:#c4dcd6;text-align:left;padding:11px 12px;border:0;border-radius:9px;font-size:15px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sidebar-bottom .logout .ico{width:18px;text-align:center;font-size:17px}
+@media (hover:hover) and (pointer:fine){.sidebar-bottom .logout:hover{background:rgba(255,120,120,.14);color:#ffd2d2}}
+.sidebar-bottom .logout:active{background:rgba(255,120,120,.2)}
+/* Ordinateur : menu fixe pleine hauteur */
+@media(min-width:761px){.sidebar{position:sticky;top:0;align-self:flex-start}}
+/* Téléphone : tiroir qui glisse, largeur adaptée, fond cliquable */
+@media(max-width:760px){
+ .sidebar{left:0!important;width:min(86vw,320px);transform:translateX(-105%);transition:transform .25s ease;will-change:transform;box-shadow:none}
+ .sidebar.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.4)}
+ .mobile-overlay.show{backdrop-filter:blur(1.5px)}
+}
+@media (prefers-reduced-motion:reduce){.sidebar{transition:none!important}}
+html.ivc-nolock,html.ivc-nolock body{overflow:hidden}
+</style>
+<script id="ivc-side-fix-js">
+(function(){
+  var sb=document.getElementById('sidebar'),ov=document.getElementById('overlay');if(!sb)return;
+  var mq=window.matchMedia('(max-width:760px)');
+  function sync(){document.documentElement.classList.toggle('ivc-nolock',sb.classList.contains('open')&&mq.matches)}
+  function close(){sb.classList.remove('open');if(ov)ov.classList.remove('show');sync()}
+  new MutationObserver(sync).observe(sb,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sb.classList.contains('open'))close()});
+  if(mq.addEventListener)mq.addEventListener('change',close);else if(mq.addListener)mq.addListener(close);
 })();
 </script>
 </body></html>
