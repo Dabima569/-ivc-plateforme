@@ -247,7 +247,7 @@ td,th{padding:14px 18px}
 <button data-v="dash" class="on">🏠 Tableau de bord</button>
 <button data-tg="usr">👥 Gestion des utilisateurs <i class="chev" id="chev">⌄</i></button>
 <div id="usr"><button class="sub" data-v="clients">Parents d’animaux</button><button class="sub" data-v="eleveurs">Éleveurs</button><button class="sub" data-v="vets">Vétérinaires</button><button class="sub" data-v="ent">Entreprises vétérinaires</button></div>
-<button data-v="demandes">📋 Demandes &amp; Consultations</button><button data-v="insp">🛡️ Inspections &amp; hygiène <span class="nb" id="ninsp" style="display:none;background:#e11d48;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:6px"></span></button><button data-v="lims">🧬 Portail LIMS</button><button data-v="messages">💬 Messagerie <span class="nb" id="nmsg" style="display:none;background:#e11d48;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:6px"></span></button><button data-v="audits">🧾 Demandes d’expertise <span class="nb" id="naud" style="display:none;background:#e11d48;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:6px"></span></button><button data-v="rdv">📅 Rendez-vous</button><button data-v="boutique">🛒 Boutique &amp; ventes</button><button data-v="labo">🧪 Analyses &amp; Laboratoires</button><button data-v="etab">🏥 Établissements</button><button data-v="suivi">💉 Suivi sanitaire</button><button data-v="vetagrees">✅ Vétérinaires agréés</button><button data-v="pay">💳 Paiements &amp; finances</button><button data-v="staff">👔 Gestion du personnel</button><button data-v="roles">🔑 Rôles &amp; permissions</button><button data-v="sec">🔒 Sécurité &amp; journaux</button><button data-v="rapports">📊 Rapports &amp; Statistiques</button><button data-v="params">⚙️ Paramètres système</button><button data-v="aide">🛟 Assistance IVC</button>
+<button data-v="demandes">📋 Demandes &amp; Consultations</button><button data-v="insp">🛡️ Inspections &amp; hygiène <span class="nb" id="ninsp" style="display:none;background:#e11d48;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:6px"></span></button><button data-v="lims">🧬 Portail LIMS</button><button data-v="messages">💬 Messagerie <span class="nb" id="nmsg" style="display:none;background:#e11d48;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:6px"></span></button><button data-v="audits">🧾 Demandes d’expertise <span class="nb" id="naud" style="display:none;background:#e11d48;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:6px"></span></button><button data-v="rdv">📅 Rendez-vous</button><button data-v="boutique">🛒 Boutique &amp; ventes</button><button data-v="labo">🧪 Analyses &amp; Laboratoires</button><button data-v="etab">🏥 Établissements</button><button data-v="suivi">💉 Suivi sanitaire</button><button data-v="vetagrees">✅ Vétérinaires agréés</button><button data-v="pay">💳 Paiements &amp; finances</button><button data-v="staff">👔 Gestion du personnel</button><button data-v="roles">🔑 Rôles &amp; permissions</button><button data-v="sec">🔒 Sécurité &amp; journaux</button><button data-v="rapports">📊 Rapports &amp; Statistiques</button><button data-v="qualite">⭐ Qualité &amp; satisfaction clients <span class="nb" id="nqual" style="display:none;background:#e11d48;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:6px"></span></button><button data-v="params">⚙️ Paramètres système</button><button data-v="aide">🛟 Assistance IVC</button>
 </nav>
 <div class="sb"><b>🎧 Support Administratif</b>+225 07 16 04 93 47<br>admin@ivc.ci</div>
 </aside>
@@ -285,7 +285,7 @@ var NT=[]; var MG=[],LC=[],LI=[],AN=[],INS=[];
 var T={labo:["Analyses & Laboratoires",["Dossier","Échantillon / client","Analyse demandée","Discipline / technique","Statut","Action"],[]],etab:["Établissements",["Nom","Type","Ville","Statut"],[]],suivi:["Suivi sanitaire",["Cheptel","Propriétaire","Action","Échéance"],[]]};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function toast(m){var e=$("#toast");e.textContent=m;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},2400)}
-function modal(h){$("#md").innerHTML=h;$("#mb").classList.add("show")}
+function modal(h){var m=$("#md");m.classList.remove("ivc-rep");m.innerHTML=h;$("#mb").classList.add("show")}
 function close(){$("#mb").classList.remove("show")}
 async function ivcCancelRequest(id,label){if(!confirm("Annuler cette demande ?\n"+(label||"")+"\n\nElle disparaîtra des demandes en attente."))return;var x=await ivcClient.rpc("ivc_set_request_status",{p_request_id:id,p_status:"cancelled"});if(x.error){toast("Annulation impossible : "+x.error.message);return}close();toast("Demande annulée.");await ivcLoadAdminData()}
 function pend(){return R.filter(function(r){return r[5]==="w"})}
@@ -336,13 +336,96 @@ if(cur==="messages")return tbl("Messagerie IVC",["Demande","Dernier message","Da
 if(cur==="demandes")return tbl("Demandes & Consultations",["Demande","Détail","Date","Statut","Action"],R.map(function(r){return["<b>"+esc(r[1])+"</b>",esc(r[2]),r[4],tag(r[5]),r[5]==="w"?(r[6]?'<span class="tg w">Attribuée à '+esc(r[6])+'</span>':'<button class="b1" data-a="assign" data-id="'+r[0]+'">Attribuer un vétérinaire</button>'):r[5]==="c"?'<span class="tg x">Vétérinaire '+(r[6]?esc(r[6])+' informé':'non attribué')+'</span>':'<span class="tg">'+esc(({accepted:"Acceptée",refused:"Refusée",date_proposed:"Date proposée",in_progress:"En cours",completed:"Effectuée",cancelled:"Annulée"})[r[7]]||r[7]||"Traitée")+"</span>",'<button class="b2" data-a="thread" data-id="'+r[0]+'">Messagerie</button>']}));
 if(["clients","eleveurs","vets","ent"].indexOf(cur)>-1){var nm={clients:"Parents d’animaux",eleveurs:"Éleveurs",vets:"Vétérinaires",ent:"Entreprises vétérinaires"}[cur];
 return tbl(nm,cur==="vets"?["Nom","Structure / licence","Statut","Action"]:["Nom","Informations","Statut","Action"],U.map(function(u,i){return[u,i]}).filter(function(x){return x[0][1]===cur}).map(function(x){var u=x[0];return[cur==="vets"?'<span style="display:inline-flex;align-items:center;gap:10px"><img src="'+esc(u[9]||"")+'" alt="Photo de '+esc(u[0])+'" style="width:44px;height:44px;object-fit:cover;border-radius:50%;background:#e8eee9"> <b>'+esc(u[0])+'</b></span>':"<b>"+esc(u[0])+"</b>",esc(cur==="vets"?u[2]:([u[11],u[10]?"Inscrit le "+new Date(u[10]).toLocaleDateString("fr-FR"):""].filter(Boolean).join(" · ")||"—")),tag(u[3]),cur==="vets"||cur==="ent"?(u[3]==="w"?'<button class="b1" data-a="appr" data-i="'+x[1]+'">Approuver</button>':u[3]==="x"?'<button class="b1" data-a="x-unsusp" data-i="'+x[1]+'">Réactiver</button>':'<button class="b2" data-a="susp" data-i="'+x[1]+'">Suspendre</button>'):'<button class="b2" data-a="msg" data-i="'+x[1]+'">Contacter</button> '+(u[3]==="x"?'<button class="b1" data-a="x-unsusp" data-i="'+x[1]+'">Réactiver</button>':'<button class="b2" data-a="susp" data-i="'+x[1]+'">Suspendre</button>')]}))}
-if(cur==="audits"||cur==="rdv"||cur==="boutique"){var K={audits:[AU,AUS,"au","Demandes d’expertise",["Référence","Structure","Objet","Vétérinaire","Date","Statut","Action"],function(x){return[esc(x.id),esc(x.who),esc(x.obj),esc(x.vet)]},{w:"Traiter",c:"Terminer"}],rdv:[RV,RVS,"rv","Rendez-vous",["Référence","Client","Rendez-vous","Vétérinaire","Demandé le","Statut","Action"],function(x){return[esc(x.id),esc(x.who),esc(x.kind+(x.when?" · "+x.when:"")),esc(x.vet)]},{w:"Confirmer"}],boutique:[OR,ORS,"o","Boutique & ventes",["Commande","Client","Article","Montant","Date","Statut","Action"],function(x){return[esc(x.id),esc(x.who),esc(x.prod),fm(x.amt)+" FCFA"]},{}]}[cur],L=K[0],last=D.slice(-30);
-SUB=fm(L.length)+" au total sur 12 mois · "+fm(L.filter(function(x){return x.st==="w"}).length)+" à traiter · "+fm(sum(last,K[2]))+" sur les 30 derniers jours"+(cur==="boutique"?" · "+fm(sum(last,"rev"))+" FCFA de ventes":"");
+if(cur==="rdv"&&agView!=="list")return agenda();if(cur==="audits"||cur==="rdv"||cur==="boutique"){var K={audits:[AU,AUS,"au","Demandes d’expertise",["Référence","Structure","Objet","Vétérinaire","Date","Statut","Action"],function(x){return[esc(x.id),esc(x.who),esc(x.obj),esc(x.vet)]},{w:"Traiter",c:"Terminer"}],rdv:[RV,RVS,"rv","Rendez-vous",["Référence","Client","Rendez-vous","Vétérinaire","Demandé le","Statut","Action"],function(x){return[esc(x.id),esc(x.who),esc(x.kind+(x.when?" · "+x.when:"")),esc(x.vet)]},{w:"Confirmer"}],boutique:[OR,ORS,"o","Boutique & ventes",["Commande","Client","Article","Montant","Date","Statut","Action"],function(x){return[esc(x.id),esc(x.who),esc(x.prod),fm(x.amt)+" FCFA"]},{}]}[cur],L=K[0],last=D.slice(-30);
+SUB=fm(L.length)+" au total sur 12 mois · "+fm(L.filter(function(x){return x.st==="w"}).length)+" à traiter · "+fm(sum(last,K[2]))+" sur les 30 derniers jours"+(cur==="boutique"?" · "+fm(sum(last,"rev"))+" FCFA de ventes":"");if(cur==="rdv")SUB+=' · <button class="b2" data-a="ag-view" data-m="agenda" style="padding:4px 10px">📅 Voir l’agenda</button>';
 return tbl(K[3],K[4],L.slice(-40).reverse().map(function(x){var a2=K[1][x.st];return K[5](x).concat(cur==="boutique"?[x.d.toLocaleDateString("fr-FR")]:[x.d.toLocaleDateString("fr-FR")]).concat(['<span class="tg'+(x.st==="w"?" w":x.st==="x"?" x":"")+'">'+a2+'</span>',((cur==="audits"||cur==="rdv")&&x.raw&&x.raw.status==="pending"&&x.raw.assigned_professional_id)?'<small>En attente du vétérinaire</small>':(K[6][x.st]?'<button class="b1" data-a="adv" data-k="'+K[2]+'" data-id="'+x.id+'">'+K[6][x.st]+'</button>':"—")+(((cur==="audits"||cur==="rdv")&&x.raw&&x.raw.status==="pending"&&!x.raw.assigned_professional_id)?' <button class="b2" data-a="assign" data-id="'+x.id+'">Attribuer</button>':"")])}))}
 if(T[cur])return tbl(T[cur][0],T[cur][1],T[cur][2]);
 if(cur==="rapports"){app.innerHTML='<div class="hd"><div><h1>Rapports & Statistiques</h1><p>Indicateurs calculés à partir des données Supabase disponibles</p></div><button class="b1" data-a="print">Imprimer</button></div><div class="grid stats"><div class="st"><div><small>Demandes traitées</small><strong>'+R.filter(function(r){return r[5]!=="w"}).length+'</strong></div></div><div class="st"><div><small>Utilisateurs enregistrés</small><strong>'+U.length+'</strong></div></div><div class="st"><div><small>Demandes d’expertise</small><strong>'+AU.length+'</strong></div></div><div class="st"><div><small>Commandes boutique</small><strong>'+OR.length+'</strong></div></div></div>'+rapChart();chart();return}
 if(cur==="params"){app.innerHTML='<div class="hd"><div><h1>Paramètres système</h1></div></div><div class="pn"><div class="ph"><h2>Apparence et compte</h2></div><div class="qa"><button data-a="photo">📷 Changer la photo d’administrateur</button><button data-a="rmphoto">🗑️ Supprimer la photo</button><button data-a="theme">🌓 Basculer clair / sombre</button></div></div>';return}
 app.innerHTML='<div class="hd"><div><h1>Assistance IVC</h1><p>Support administratif</p></div></div><div class="pn"><div class="ph"><h2>Nous contacter</h2></div><div class="qa"><button data-a="tel">📞 +225 07 16 04 93 47</button><button data-a="mail">✉️ admin@ivc.ci</button></div></div>'}
+
+/* ===== Agenda des consultations (calendrier central + prochains rendez-vous) ===== */
+var agView="agenda",agMode="day",agDate=(function(){var d=new Date();d.setHours(0,0,0,0);return d})();
+var AGST={pending:["ag-w","En attente"],accepted:["ag-ok","Confirmé"],in_progress:["ag-ip","En cours"],completed:["ag-dn","Terminé"],cancelled:["ag-x","Annulé"],refused:["ag-x","Refusé"],date_proposed:["ag-rp","Reprogrammé"]};
+var AGKIND={video:"Vidéo",clinic:"Clinique",onsite:"Sur site"};
+function agKey(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function agParse(k){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(k||"");return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+function agAdd(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function agWeek(d){var x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));x.setHours(0,0,0,0);return x}
+function agHM(m){return("0"+Math.floor(m/60)).slice(-2)+":"+("0"+(m%60)).slice(-2)}
+function agIni(n){return String(n||"?").replace(/^(dr\.?|docteur)\s+/i,"").split(/\s+/).slice(0,2).map(function(w){return w.charAt(0).toUpperCase()}).join("")}
+function agVetMap(){var m={};(typeof ivcVets!=="undefined"?ivcVets:[]).forEach(function(v){m[v.id]=v});return m}
+function agAv(v,name){return v&&v.avatar_url?'<img class="ag-av" src="'+esc(v.avatar_url)+'" alt="" onerror="this.style.display=\'none\'">':'<span class="ag-av">'+esc(agIni(name))+'</span>'}
+function agItems(){return RV.map(function(x){var j=ivcRdvInfo(x.raw);if(!j)return null;var dt=agParse(j.date);if(!dt)return null;var tm=/^(\d{1,2}):(\d{2})/.exec(j.time||"");return{x:x,j:j,key:agKey(dt),date:dt,min:tm?(+tm[1])*60+(+tm[2]):null,st:x.raw.status,vid:x.raw.assigned_professional_id||""}}).filter(Boolean)}
+function agBlock(it,wk){var c=(AGST[it.st]||AGST.pending)[0],k=AGKIND[it.j.mode]||"Vidéo";return'<button type="button" class="ag-ev '+c+'" data-a="ag-open" data-id="'+esc(it.x.id)+'"><b>'+esc(it.x.who)+'</b><small>'+(it.min==null?"Heure non précisée":agHM(it.min))+" · "+esc(k)+(wk&&it.x.vet!=="Non attribué"?" · "+esc(it.x.vet):"")+'</small></button>'}
+function agenda(){
+ var all=agItems(),today=new Date();today.setHours(0,0,0,0);
+ var wk=agMode==="week",d0=wk?agWeek(agDate):agDate,days=wk?[0,1,2,3,4,5,6].map(function(i){return agAdd(d0,i)}):[d0];
+ var keys=days.map(agKey),inR=all.filter(function(it){return keys.indexOf(it.key)>-1});
+ var cnt=function(l){return inR.filter(function(it){return l.indexOf(it.st)>-1}).length};
+ var vm=agVetMap(),cols=[];
+ if(wk){cols=days.map(function(d,i){return{id:keys[i],name:d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"}),day:true}})}
+ else{(typeof ivcVets!=="undefined"?ivcVets:[]).forEach(function(v){cols.push({id:v.id,name:v.full_name||"Vétérinaire",v:v})});inR.forEach(function(it){if(it.vid&&!cols.some(function(c){return c.id===it.vid}))cols.push({id:it.vid,name:it.x.vet})});cols.push({id:"",name:"Non attribué"})}
+ var lo=8,hi=18,noTime=false;inR.forEach(function(it){if(it.min==null){noTime=true;return}lo=Math.min(lo,Math.floor(it.min/60));hi=Math.max(hi,Math.floor(it.min/60))});
+ var n=(hi-lo+1)*2,cell={};
+ inR.forEach(function(it){var ci=wk?it.key:it.vid,si=it.min==null?-1:Math.min(n-1,Math.max(0,Math.floor((it.min-lo*60)/30))),k=ci+"|"+si;(cell[k]=cell[k]||[]).push(it)});
+ var gc="--agc:64px repeat("+cols.length+",minmax("+(wk?132:158)+"px,1fr));--agw:"+(64+cols.length*(wk?132:158))+"px";
+ var head='<div class="ag-r ag-h"><div class="ag-t"></div>'+cols.map(function(c){return'<div class="ag-c">'+(c.day?"<b>"+esc(c.name)+"</b>":agAv(c.v,c.name)+"<b>"+esc(c.name)+"</b>")+"</div>"}).join("")+"</div>";
+ var rows="";
+ if(noTime)rows+='<div class="ag-r"><div class="ag-t">—</div>'+cols.map(function(c){return'<div class="ag-s">'+(cell[c.id+"|-1"]||[]).map(function(it){return agBlock(it,wk)}).join("")+"</div>"}).join("")+"</div>";
+ var now=new Date(),nowMin=now.getHours()*60+now.getMinutes(),showNow=!wk&&agKey(agDate)===agKey(now)&&nowMin>=lo*60&&nowMin<(hi+1)*60;
+ for(var si=0;si<n;si++){var m=lo*60+si*30,nl=showNow&&nowMin>=m&&nowMin<m+30?'<i class="ag-now" style="top:'+Math.round((nowMin-m)/30*100)+'%"></i>':"";
+  rows+='<div class="ag-r"><div class="ag-t">'+(si%2===0?agHM(m):"")+"</div>"+cols.map(function(c){return'<div class="ag-s">'+(cell[c.id+"|"+si]||[]).map(function(it){return agBlock(it,wk)}).join("")+"</div>"}).join("")+nl+"</div>"}
+ var lab=wk?days[0].toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" – "+days[6].toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}):agDate.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ var up=all.filter(function(it){return it.date>=today&&["pending","accepted","in_progress","date_proposed"].indexOf(it.st)>-1}).sort(function(a,b){return a.date-b.date||((a.min==null?1e4:a.min)-(b.min==null?1e4:b.min))}).slice(0,6);
+ var upH=up.map(function(it){var v=vm[it.vid],an=it.x.raw.animal_name||(it.j.animal&&it.j.animal.name)||it.x.raw.animal_type||"";return'<div class="ag-up"><small>'+esc(it.date.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short",year:"numeric"}))+'</small><div class="ag-ut"><span>'+(it.min==null?"—":agHM(it.min))+'</span><em>'+(it.vid?agAv(v,it.x.vet)+esc(it.x.vet):"Non attribué")+'</em></div><div class="ag-ur"><b>'+esc(it.x.who)+"</b><span>"+esc(an||it.x.raw.subject||"")+'</span></div><a href="#" data-a="ag-open" data-id="'+esc(it.x.id)+'">Voir les détails →</a></div>'}).join("")||'<p class="ag-empty">Aucun rendez-vous à venir.</p>';
+ var nos=RV.length-all.length;
+ app.innerHTML='<div class="hd"><div><h1>Agenda des consultations</h1><p>'+RV.length+' demande(s) de rendez-vous au total'+(nos?' · <a href="#" data-a="ag-view" data-m="list" style="color:inherit">'+nos+' sans créneau (voir la liste)</a>':"")+'</p></div><div class="ag-hb"><button type="button" class="b2" data-a="ag-view" data-m="list">☰ Liste</button><button type="button" class="ag-add" data-a="ag-add">＋ Ajouter un rendez-vous</button></div></div>'
+ +'<div class="ag-lay"><div class="pn ag-main"><div class="ag-bar"><div class="ag-nav"><button type="button" class="b2" data-a="ag-prev" aria-label="Précédent">‹</button><button type="button" class="b2" data-a="ag-today">Aujourd’hui</button><button type="button" class="b2" data-a="ag-next" aria-label="Suivant">›</button><input type="date" id="ag-pick" value="'+agKey(agDate)+'" aria-label="Choisir une date"></div><div class="ag-seg"><button type="button" class="'+(wk?"":"on")+'" data-a="ag-mode" data-m="day">Jour</button><button type="button" class="'+(wk?"on":"")+'" data-a="ag-mode" data-m="week">Semaine</button></div></div>'
+ +'<div class="ag-lab">'+esc(lab)+'</div>'
+ +'<div class="ag-cnt"><span><i class="ag-rp"></i>Reprogrammés <b>'+cnt(["date_proposed"])+'</b></span><span><i class="ag-ok"></i>Confirmés <b>'+cnt(["accepted"])+'</b></span><span><i class="ag-ip"></i>Effectués <b>'+cnt(["in_progress","completed"])+'</b></span><span><i class="ag-x"></i>Annulés <b>'+cnt(["cancelled","refused"])+'</b></span><span><i class="ag-w"></i>En attente <b>'+cnt(["pending"])+'</b></span><span>Total <b>'+inR.length+'</b></span></div>'
+ +'<div class="ag-scroll"><div class="ag-in" style="'+gc+'">'+head+rows+'</div></div></div>'
+ +'<aside class="pn ag-side"><h2>Prochains rendez-vous</h2>'+upH+'</aside></div>';
+ var pk=$("#ag-pick");if(pk)pk.onchange=function(){var d=agParse(pk.value);if(d){agDate=d;view()}};
+ if(showNow){var nw=app.querySelector(".ag-now");if(nw&&nw.parentNode&&nw.parentNode.scrollIntoView){var sc=app.querySelector(".ag-scroll");if(sc&&nw.parentNode.offsetTop>sc.clientHeight)sc.scrollTop=nw.parentNode.offsetTop-80}}
+}
+function agOpen(id){var it=agItems().filter(function(i){return i.x.id===id})[0],x=it?it.x:RV.filter(function(r){return r.id===id})[0];if(!x)return;var j=it?it.j:(ivcRdvInfo(x.raw)||{}),st=AGST[x.raw.status]||AGST.pending,an=[x.raw.animal_name||(j.animal&&j.animal.name),x.raw.animal_type||(j.animal&&j.animal.species)].filter(Boolean).join(" · ");
+ var ac='<button class="b2" data-a="close">Fermer</button>';
+ if(x.raw.status==="pending"&&!x.raw.assigned_professional_id)ac+='<button class="b2" data-a="assign" data-id="'+esc(x.id)+'">Attribuer</button>';
+ if(x.st==="w"&&!(x.raw.status==="pending"&&x.raw.assigned_professional_id))ac+='<button class="b1" data-a="adv" data-k="rv" data-id="'+esc(x.id)+'">Confirmer</button>';
+ if(["cancelled","completed","refused"].indexOf(x.raw.status)<0)ac+='<button class="b2" data-a="annuler-req" data-id="'+esc(x.id)+'">Annuler</button>';
+ modal('<h3>'+esc(x.raw.subject||"Rendez-vous")+'</h3><p><span class="ag-pill '+st[0]+'">'+st[1]+'</span></p><p><b>Client :</b> '+esc(x.who)+'<br><b>Vétérinaire :</b> '+esc(x.vet)+'<br><b>Date :</b> '+esc(x.when||"Non planifié")+'<br><b>Mode :</b> '+esc(AGKIND[j.mode]||x.kind)+(an?'<br><b>Animal :</b> '+esc(an):"")+(j.note?'<br><b>Note :</b> '+esc(j.note):"")+(j.created_by_admin?'<br><small>Créé par l’administration IVC</small>':"")+'<br><small>Réf. '+esc(String(x.id).slice(0,8).toUpperCase())+'</small></p><div class="ac">'+ac+'</div>')}
+function agAddModal(){
+ var RL={client:"Parent",proprietaire:"Parent",eleveur:"Éleveur",acheteur:"Acheteur",entreprise:"Entreprise"};
+ var cl=U.filter(function(u){return RL[u[8]]&&u[3]!=="x"}).sort(function(a,b){return String(a[0]).localeCompare(String(b[0]),"fr")});
+ if(!cl.length){toast("Aucun client actif n’est enregistré.");return}
+ var vets=(typeof ivcVets!=="undefined"?ivcVets:[]),sp=["Chien","Chat","Bovin","Ovin","Caprin","Porcin","Volaille","Autre"];
+ modal('<h3>Ajouter un rendez-vous</h3>'
+ +'<div class="fd">Client<select id="ag-owner"><option value="">Choisir un client</option>'+cl.map(function(u){return'<option value="'+esc(u[4])+'">'+esc(u[0])+" ("+RL[u[8]]+")</option>"}).join("")+'</select></div>'
+ +'<div class="fd">Vétérinaire<select id="ag-vet"><option value="">Non attribué pour le moment</option>'+vets.map(function(v){return'<option value="'+esc(v.id)+'">'+esc(v.full_name||"Vétérinaire")+(v.is_available===false?" (indisponible)":"")+"</option>"}).join("")+'</select></div>'
+ +'<div class="fd">Type de rendez-vous<select id="ag-mode-f"><option value="video">Consultation vidéo</option><option value="clinic">À la clinique</option><option value="onsite">Sur site</option></select></div>'
+ +'<div class="ag-two"><div class="fd">Date<input type="date" id="ag-date" value="'+agKey(agDate)+'"></div><div class="fd">Heure<input type="time" id="ag-time" value="09:00" step="900"></div></div>'
+ +'<div class="fd">Motif<input id="ag-subj" maxlength="160" placeholder="Ex. : Consultation de suivi"></div>'
+ +'<div class="ag-two"><div class="fd">Nom de l’animal (facultatif)<input id="ag-an" maxlength="80"></div><div class="fd">Espèce<select id="ag-as"><option value="">—</option>'+sp.map(function(x){return"<option>"+x+"</option>"}).join("")+'</select></div></div>'
+ +'<div class="fd">Note (facultatif)<textarea id="ag-note" rows="2" maxlength="1000"></textarea></div>'
+ +'<div class="ac"><button class="b2" data-a="close">Annuler</button><button class="b1" id="ag-save" data-a="ag-save">Créer le rendez-vous</button></div>')}
+async function agSave(){
+ var g=function(i){var e=document.getElementById(i);return e?String(e.value||"").trim():""};
+ var owner=g("ag-owner"),date=g("ag-date"),time=g("ag-time"),subj=g("ag-subj");
+ if(!owner)return toast("Choisissez un client.");if(!date)return toast("Choisissez une date.");if(!time)return toast("Choisissez une heure.");if(!subj)return toast("Indiquez le motif.");
+ var b=document.getElementById("ag-save");b.disabled=true;
+ var r=await ivcClient.rpc("ivc_admin_create_appointment",{p_owner:owner,p_vet:g("ag-vet")||null,p_subject:subj,p_animal_name:g("ag-an")||null,p_animal_type:g("ag-as")||null,p_mode:g("ag-mode-f"),p_date:date,p_time:time,p_note:g("ag-note")||null});
+ if(r.error){toast(r.error.message);b.disabled=false;return}
+ toast("Rendez-vous créé.");close();var d=agParse(date);if(d)agDate=d;agView="agenda";
+ try{await ivcLoadAdminData()}catch(e){toast(e.message)}}
+function agAct(a,t){
+ if(a==="ag-prev"||a==="ag-next"){agDate=agAdd(agDate,(a==="ag-next"?1:-1)*(agMode==="week"?7:1));return view()}
+ if(a==="ag-today"){var d=new Date();d.setHours(0,0,0,0);agDate=d;return view()}
+ if(a==="ag-mode"){agMode=t.dataset.m==="week"?"week":"day";return view()}
+ if(a==="ag-view"){agView=t.dataset.m==="list"?"list":"agenda";return view()}
+ if(a==="ag-open")return agOpen(t.dataset.id);
+ if(a==="ag-add")return agAddModal();
+ if(a==="ag-save")return agSave()}
 function go(v){cur=v;qv="";$("#side").classList.remove("open");document.querySelectorAll("#nav [data-v]").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});view();scrollTo(0,0)}
 function done(r,s){r[5]=s;var t=(s==="a"?"Demande acceptée : ":"Demande refusée : ")+r[1];log(s==="a"?"✅":"⛔",t);toast(t);close();view()}
 function lst(items,btn,act){modal('<h3>'+btn[0]+'</h3>'+(items.length?items.join(""):'<p>Rien à traiter pour le moment.</p>')+'<div class="ac"><button class="b2" data-a="close">Fermer</button></div>')}
@@ -350,7 +433,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-v],[
 if(t.dataset.v)return go(t.dataset.v);
 if(t.dataset.tg){var u=$("#"+t.dataset.tg);u.style.display=u.style.display==="none"?"":"none";$("#chev").textContent=u.style.display?"›":"⌄";return}
 if(t.dataset.p){per=+t.dataset.p;return dash()}
-var a=t.dataset.a,r=R.filter(function(x){return x[0]===t.dataset.id})[0],i=t.dataset.i,u=U[i];e.preventDefault();if(a==="assign"){ivcAssignRequest(t.dataset.id);return}
+var a=t.dataset.a,r=R.filter(function(x){return x[0]===t.dataset.id})[0],i=t.dataset.i,u=U[i];e.preventDefault();if(a&&a.slice(0,3)==="ag-"){agAct(a,t);return}if(a==="assign"){ivcAssignRequest(t.dataset.id);return}
 if(a==="thread"){ivcOpenRequestThread(t.dataset.id);return}
 if(a==="assign-analysis"){ivcAdminAssignAnalysis(t.dataset.id);return} if(a==="set-method"){ivcSetMethodModal(t.dataset.id);return} if(a==="add-instrument"){ivcAddInstrumentModal();return} if(a==="del-instrument"){ivcClient.from("lims_instruments").delete().eq("id",t.dataset.id).then(function(x){toast(x.error?x.error.message:"Automate retiré.");ivcLoadAdminData().catch(function(e){toast(e.message)})});return}
 if(a==="validate-analysis"){ivcAdminReviewAnalysis(t.dataset.id);return}
@@ -450,10 +533,10 @@ async function ivcOpenRequestThread(id){var r=R.find(function(x){return x[0]===i
 async function ivcSendAdminThread(id){var body=$("#ivc-admin-message").value.trim();if(!body)return toast("Écrivez un message.");var r=await ivcClient.from("messages").insert({request_id:id,sender_id:ivcUser.id,body:body});if(r.error){toast(r.error.message);return}toast("Message envoyé.");await ivcOpenRequestThread(id)}
 async function ivcSetMethodModal(id){var opts=LC.filter(function(c){return c.is_active}).map(function(c){return'<option value="'+esc(c.discipline)+'|'+esc(c.technique)+'">'+({bacteriologie:"Bactériologie",immunologie:"Immunologie",biologie_moleculaire:"Biologie moléculaire",parasitologie:"Parasitologie"})[c.discipline]+' — '+esc(c.label)+'</option>'}).join("");if(!opts){toast("Le catalogue LIMS est vide.");return}modal('<h3>Classer l’analyse</h3><div class="fd">Discipline et technique<select id="ivc-lims-method">'+opts+'</select></div><div class="ac"><button class="b2" data-a="close">Annuler</button><button class="b1" id="ivc-lims-save">Enregistrer</button></div>');$("#ivc-lims-save").onclick=async function(){this.disabled=true;var v=$("#ivc-lims-method").value.split("|");var r=await ivcClient.rpc("ivc_set_analysis_method",{p_analysis_id:id,p_discipline:v[0],p_technique:v[1]});if(r.error){toast(r.error.message);this.disabled=false;return}toast("Analyse classée.");close();ivcLoadAdminData().catch(function(e){toast(e.message)})}} async function ivcAddInstrumentModal(){modal('<h3>Enregistrer un automate</h3><div class="fd">Nom de l’appareil<input id="ivc-inst-name" maxlength="120"></div><div class="fd">Discipline<select id="ivc-inst-disc"><option value="bacteriologie">Bactériologie</option><option value="immunologie">Immunologie</option><option value="biologie_moleculaire">Biologie moléculaire</option><option value="parasitologie">Parasitologie</option></select></div><div class="fd">Protocole de communication prévu (à confirmer avec le fournisseur)<textarea id="ivc-inst-proto" rows="2"></textarea></div><div class="ac"><button class="b2" data-a="close">Annuler</button><button class="b1" id="ivc-inst-save">Enregistrer</button></div>');$("#ivc-inst-save").onclick=async function(){var n=$("#ivc-inst-name").value.trim();if(!n){toast("Indiquez le nom de l’appareil.");return}this.disabled=true;var r=await ivcClient.from("lims_instruments").insert({name:n,discipline:$("#ivc-inst-disc").value,protocol:$("#ivc-inst-proto").value.trim()||null,created_by:ivcUser.id});if(r.error){toast(r.error.message);this.disabled=false;return}toast("Automate enregistré (non connecté).");close();ivcLoadAdminData().catch(function(e){toast(e.message)})}} document.addEventListener("click",function(e){var t=e.target.closest("[data-a^='insp-']");if(!t)return;var a=t.dataset.a,id=t.dataset.id;if(a==="insp-assign")ivcInspAssign(id);else if(a==="insp-go")ivcInspGo(id);else if(a==="insp-view")ivcInspView(id);else if(a==="insp-print")IVCIprint();else if(a==="insp-do"){if(t.dataset.s==="cancelled"&&!confirm("Annuler cette demande ?"))return;ivcInspStatus(id,t.dataset.s)}});
 function IVCIprint(){IVCI.print(window._ivciHtml||"")}
-async function ivcInspStatus(id,s){var r=await ivcClient.rpc("ivc_set_inspection_status",{p_id:id,p_status:s});if(r.error){toast(r.error.message);return}toast("Statut mis à jour.");close();ivcLoadAdminData().catch(function(e){toast(e.message)})}
+async function ivcInspStatus(id,s){var r=await ivcClient.rpc("ivc_set_inspection_status",{p_id:id,p_status:s});if(r.error){toast(r.error.message);return}toast(s==="completed"?"Rapport validé et transmis au client.":s==="in_progress"?"Rapport renvoyé à l’expert pour correction.":"Statut mis à jour.");close();ivcLoadAdminData().catch(function(e){toast(e.message)})}
 function ivcInspAssign(id){var x=INS.find(function(y){return y.id===id});if(!x)return;var o=ivcVets.map(function(v){return'<option value="'+v.id+'"'+(v.id===x.expert_id?" selected":"")+'>'+esc(v.full_name||"Vétérinaire")+'</option>'}).join("");if(!o){toast("Aucun vétérinaire agréé disponible.");return}modal('<h3>Affecter un expert</h3><p>'+esc(x.establishment_name)+' · '+esc(IVCI.KD[x.kind])+'</p><div class="fd">Expert (vétérinaire agréé)<select id="ivci-ex">'+o+'</select></div><div class="fd">Date et heure de la visite (facultatif)<input type="datetime-local" id="ivci-dt"></div><div class="ac"><button class="b2" data-a="close">Annuler</button><button class="b1" data-a="insp-go" data-id="'+id+'">Enregistrer</button></div>')}
 async function ivcInspGo(id){var v=$("#ivci-dt").value;var r=await ivcClient.rpc("ivc_admin_assign_inspection",{p_id:id,p_expert:$("#ivci-ex").value,p_scheduled:v?new Date(v).toISOString():null});if(r.error){toast(r.error.message);return}toast("Expert affecté.");close();ivcLoadAdminData().catch(function(e){toast(e.message)})}
-async function ivcInspView(id){var x=INS.find(function(y){return y.id===id});if(!x)return;var a=await ivcClient.from("inspection_reports").select("*").eq("inspection_id",id).maybeSingle();var b=await ivcClient.from("inspection_findings").select("*").eq("inspection_id",id).order("created_at");var h=IVCI.report(x,a.data,b.data||[]);window._ivciHtml=h;var bt=x.status==="report_submitted"?'<button class="b1" data-a="insp-do" data-id="'+id+'" data-s="completed">Valider le rapport</button><button class="b2" data-a="insp-do" data-id="'+id+'" data-s="in_progress">Renvoyer à l’expert</button>':"";modal('<div style="max-height:62vh;overflow:auto">'+h+'</div><div class="ac"><button class="b2" data-a="close">Fermer</button><button class="b2" data-a="insp-print">Imprimer</button>'+bt+'</div>')}
+async function ivcInspView(id){var x=INS.find(function(y){return y.id===id});if(!x)return;var a=await ivcClient.from("inspection_reports").select("*").eq("inspection_id",id).maybeSingle();var b=await ivcClient.from("inspection_findings").select("*").eq("inspection_id",id).order("created_at");var h=IVCI.report(x,a.data,b.data||[]);window._ivciHtml=h;var bt=x.status==="report_submitted"?'<button class="b1" data-a="insp-do" data-id="'+id+'" data-s="completed">Valider le rapport</button><button class="b2" data-a="insp-do" data-id="'+id+'" data-s="in_progress">Renvoyer à l’expert</button>':"";modal('<div class="ivc-rep-body" style="background:#fff;color:#10251d;border-radius:14px;padding:14px">'+h+'</div>'+(bt?'<p class="ivc-rep-hint">En validant, le rapport est transmis au client, qui pourra ensuite évaluer la visite.</p>':'')+'<div class="ac">'+bt+'<button class="b2" data-a="insp-print">Imprimer</button><button class="b2" data-a="close">Fermer</button></div>');$("#md").classList.add("ivc-rep")}
 async function ivcAdminAssignAnalysis(id){var a=T.labo[2].find(function(x){return x[0]===id});var options=ivcVets.map(function(v){return'<option value="'+v.id+'">'+esc(v.full_name||"Vétérinaire")+'</option>'}).join("");if(!options){toast("Aucun vétérinaire agréé actif n’est disponible.");return}modal('<h3>Affecter une analyse</h3><p>Dossier '+esc(id)+'</p><div class="fd">Vétérinaire agréé<select id="ivc-analysis-vet">'+options+'</select></div><div class="ac"><button class="b2" data-a="close">Annuler</button><button class="b1" id="ivc-analysis-assign">Affecter</button></div>');$("#ivc-analysis-assign").onclick=async function(){this.disabled=true;var r=await ivcClient.rpc("ivc_admin_assign_analysis",{p_analysis_id:id,p_professional_id:$("#ivc-analysis-vet").value});if(r.error){this.disabled=false;toast(r.error.message);return}close();toast("Analyse affectée au vétérinaire.");await ivcLoadAdminData()}}
 async function ivcAdminReviewAnalysis(id){var r=await ivcClient.from("analysis_results").select("id,analysis_id,result_text,status").eq("id",id).single();if(r.error){toast(r.error.message);return}modal('<h3>Validation du résultat</h3><p>Dossier '+esc(r.data.analysis_id)+'</p><div class="card" style="white-space:pre-wrap">'+esc(r.data.result_text)+'</div><div class="fd">Note de validation (facultatif)<textarea id="ivc-review-note" rows="3"></textarea></div><div class="ac"><button class="b2" data-a="close">Fermer</button><button class="b2" data-a="reject-analysis" data-id="'+id+'">Rejeter</button><button class="b1" data-a="approve-analysis" data-id="'+id+'">Valider</button></div>')}
 async function ivcAdminDecideAnalysis(id,status){var note=$("#ivc-review-note").value.trim();var r=await ivcClient.rpc("ivc_admin_validate_analysis_result",{p_result_id:id,p_status:status,p_reviewer_note:note||null});if(r.error){toast(r.error.message);return}toast(status==="validated"?"Résultat validé.":"Résultat rejeté.");close();await ivcLoadAdminData()}
@@ -1027,10 +1110,12 @@ var ac=null,unread=0,base=document.title,mute=false;
 try{mute=localStorage.getItem("ivc_alert_mute")==="1"}catch(e){}
 var mb=document.createElement("button");mb.id="ivca-mute";mb.type="button";document.body.appendChild(mb);
 function paint(){mb.textContent=mute?"🔕":"🔔";mb.title=mb.ariaLabel=mute?"Activer le son des alertes":"Couper le son des alertes"}paint();
-mb.onclick=function(){mute=!mute;try{localStorage.setItem("ivc_alert_mute",mute?"1":"0")}catch(e){}paint()};
+mb.onclick=function(){mute=!mute;try{localStorage.setItem("ivc_alert_mute",mute?"1":"0")}catch(e){}paint();if(!mute){unlock();setTimeout(chime,60)}};
 function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}
-["pointerdown","keydown"].forEach(function(e){addEventListener(e,unlock,{once:true,passive:true})});
+["pointerdown","keydown","touchend","click"].forEach(function(e){addEventListener(e,unlock,{once:true,passive:true})});
 function chime(){if(mute||!ac)return;try{[[880,0],[1175,.17]].forEach(function(n){var t=ac.currentTime+n[1],o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.4)})}catch(e){}}
+function ring(){if(mute||!ac)return;try{if(ac.state==="suspended")ac.resume();var t0=ac.currentTime+.03;for(var r=0;r<3;r++){[[784,0],[988,.16],[1175,.32],[988,.5],[1175,.68]].forEach(function(n){var t=t0+r*1.2+n[1],o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o.type="triangle";o2.type="sine";o.frequency.value=n[0];o2.frequency.value=n[0]*2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.34,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g);o2.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+.34);o2.stop(t+.34)})}}catch(e){}}
+window.ivcRing=ring;
 window.ivcAlert=function(o){
  if(o.tag){var old=box.querySelector('[data-tag="'+o.tag+'"]');if(old)old.remove()}
  var el=document.createElement("div");el.className="ivca";if(o.tag)el.dataset.tag=o.tag;el.setAttribute("role","alert");
@@ -1040,7 +1125,7 @@ window.ivcAlert=function(o){
  el.querySelector(".ivca-x").onclick=function(){el.remove()};
  box.prepend(el);while(box.children.length>4)box.lastChild.remove();
  if(!o.sticky)setTimeout(function(){el.remove()},12000);
- chime();try{if(navigator.vibrate)navigator.vibrate([180,80,180])}catch(e){}
+ var big=o.sticky||/mission|demande|commande|inspection|annul|rendez|expertise|rapport|évalu|intervention|paiement/i.test(o.title||"");if(big){ring();try{if(navigator.vibrate)navigator.vibrate([300,120,300,120,300])}catch(e){}}else{chime();try{if(navigator.vibrate)navigator.vibrate([180,80,180])}catch(e){}}
  if(document.hidden){unread++;document.title="("+unread+") "+base;try{if("Notification" in window&&Notification.permission==="granted")new Notification(o.title,{body:o.text||""})}catch(e){}}
 };
 document.addEventListener("visibilitychange",function(){if(!document.hidden){unread=0;document.title=base}});
@@ -1158,6 +1243,213 @@ html.ivc-nolock,html.ivc-nolock body{overflow:hidden}
     if(p.classList.contains('ivc-gps-moved')||p.classList.contains('ivc-gps-min'))return;
     var c=document.getElementById('ivc-gps-close');if(c)c.click();
   },true);
+})();
+</script>
+
+<style id="ivc-mobile-fix">
+/* ===== Fenêtres : boutons d'action toujours visibles ===== */
+.md .ac{position:sticky;bottom:-22px;background:var(--card);padding:12px 0 2px;margin-top:14px;flex-wrap:wrap;z-index:2;border-top:1px solid var(--line)}
+.md .ac button{min-height:44px}
+.md.ivc-rep{width:min(860px,100%);max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;padding:18px}
+.md.ivc-rep .ivc-rep-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.md.ivc-rep .ivc-rep-hint{flex:none;margin:10px 0 0;padding:9px 12px;border-radius:10px;background:rgba(16,185,129,.12);font-size:14px}
+.md.ivc-rep .ac{position:static;flex:none;border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+@media(max-width:640px){
+ .mb{align-items:flex-end;padding:0}
+ .md{width:100%!important;max-width:100%;border-radius:22px 22px 0 0!important;padding:18px 16px;max-height:94vh;max-height:94dvh}
+ .md .ac button{flex:1 1 46%;white-space:normal}
+ .md.ivc-rep{padding:16px 14px}
+}
+/* ===== Tableau du rapport : lecture en fiches sur téléphone ===== */
+@media screen and (max-width:640px){
+ .ivr-t,.ivr-t tbody{display:block!important;width:100%!important}
+ .ivr-t tr:first-child{display:none!important}
+ .ivr-t tr{display:block!important;border:1px solid rgba(120,140,130,.45);border-radius:12px;padding:8px 12px;margin:0 0 10px}
+ .ivr-t td{display:block!important;border:0!important;padding:5px 0!important;background:transparent!important}
+ .ivr-t td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.65}
+}
+/* ===== Tableaux des pages : fiches sur téléphone (plus de colonnes coupées) ===== */
+@media screen and (max-width:720px){
+ table.rt{display:block!important;width:100%!important;min-width:0!important;border:0!important}
+ table.rt thead{display:none!important}
+ table.rt tbody{display:block!important;width:100%!important}
+ table.rt tr{display:block!important;width:100%!important;box-sizing:border-box;border:1px solid var(--line)!important;border-radius:14px;padding:10px 14px;margin:0 0 12px;background:var(--card)}
+ table.rt tr:first-child:has(th){display:none!important}
+ table.rt td{display:flex!important;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;border:0!important;padding:7px 0!important;text-align:right;min-width:0;word-break:break-word}
+ table.rt td br{display:none}
+ table.rt td small{flex:0 0 100%;text-align:right;opacity:.75}
+ table.rt td::before{content:attr(data-l);flex:0 0 36%;text-align:left;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;opacity:.65}
+ table.rt td[data-l="Action"],table.rt td[data-l="Actions"]{display:flex!important;flex-wrap:wrap;justify-content:flex-start;text-align:left;gap:8px;padding-top:10px!important}
+ table.rt td[data-l="Action"]::before,table.rt td[data-l="Actions"]::before{display:none}
+ table.rt td[data-l="Action"] button,table.rt td[data-l="Actions"] button{flex:1 1 auto;min-height:42px}
+}
+</style>
+<style id="ivc-paper-css">
+/* ===== Rapport : feuille blanche lisible en mode nuit comme en mode jour ===== */
+.ivc-rep-body,.ivc-paper,.ivci-repbox{background:#fff!important;color:#10251d!important;border-radius:14px}
+.ivc-paper,.ivci-repbox{padding:14px}
+.ivc-rep-body{padding:14px}
+.ivc-rep-body *,.ivc-paper *,.ivci-repbox *{color:inherit}
+.ivc-rep-body th,.ivc-paper th{color:#4a5f55!important}
+</style>
+<style id="ivc-agenda-css">
+.ag-hb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ag-add{background:#f28c28;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:15px;cursor:pointer;min-height:44px}
+.ag-add:hover{filter:brightness(1.06)}
+.ag-lay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.ag-main{padding:14px}
+.ag-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ag-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ag-nav input[type=date]{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--bg);color:var(--ink);font-size:15px;min-height:42px}
+.ag-nav .b2{min-height:42px}
+.ag-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--bg)}
+.ag-seg button{border:0;background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;cursor:pointer;min-height:38px}
+.ag-seg button.on{background:#5b3fd1;color:#fff}
+.ag-lab{margin:12px 0 6px;font-weight:700;font-size:17px;text-transform:capitalize}
+.ag-cnt{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:0 0 12px}
+.ag-cnt b{color:var(--ink)}
+.ag-cnt i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
+.ag-scroll{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+.ag-in{min-width:var(--agw)}
+.ag-r{display:grid;grid-template-columns:var(--agc);position:relative;border-bottom:1px solid var(--line)}
+.ag-r:last-child{border-bottom:0}
+.ag-h{position:sticky;top:0;z-index:4;background:var(--card)}
+.ag-t{position:sticky;left:0;z-index:3;background:var(--card);padding:6px 8px;font-size:13px;color:var(--mut);border-right:1px solid var(--line)}
+.ag-h .ag-t{z-index:5}
+.ag-c{display:flex;align-items:center;gap:8px;padding:10px;border-left:1px solid var(--line);font-size:14px;min-width:0}
+.ag-c b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-s{min-height:44px;border-left:1px solid var(--line);padding:3px;display:flex;flex-direction:column;gap:3px;background:rgba(120,140,130,.07)}
+.ag-av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:var(--mint);color:var(--gd);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.ag-ev{border:0;border-radius:8px;padding:5px 8px;text-align:left;cursor:pointer;color:#10251d;font:inherit;display:flex;flex-direction:column;gap:1px;width:100%;min-height:40px}
+.ag-ev b{font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-ev small{font-size:12px;line-height:1.2;opacity:.85}
+.ag-w{background:#fbbf6b}.ag-ok{background:#86d99a}.ag-ip{background:#7cc4f5}.ag-dn{background:#b8d9c5}.ag-x{background:#f58f8f}.ag-rp{background:#b9a6f5}
+i.ag-w,i.ag-ok,i.ag-ip,i.ag-dn,i.ag-x,i.ag-rp{display:inline-block}
+.ag-now{position:absolute;left:0;right:0;height:0;border-top:2px solid #ef4444;z-index:2;pointer-events:none}
+.ag-side{padding:14px}
+.ag-side h2{margin:0 0 10px;font-size:18px}
+.ag-up{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;background:var(--bg)}
+.ag-up small{color:var(--mut);font-size:13px}
+.ag-ut{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 6px}
+.ag-ut>span{font-size:26px;font-weight:800;line-height:1}
+.ag-ut em{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:13px;color:var(--mut);min-width:0}
+.ag-ur{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}
+.ag-ur span{color:var(--mut);text-align:right}
+.ag-up a{color:var(--gd);font-weight:700;font-size:14px;text-decoration:none}
+.ag-empty{color:var(--mut);margin:0}
+.ag-pill{display:inline-block;border-radius:20px;padding:3px 11px;font-size:13px;font-weight:700;color:#10251d}
+.ag-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:980px){.ag-lay{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.ag-two{grid-template-columns:1fr}.ag-hb{width:100%}.ag-add{flex:1}.ag-main{padding:10px}}
+</style>
+<script id="ivc-mobile-fix-js">
+(function(){
+  var tm=null;
+  function prep(){
+    document.querySelectorAll('table').forEach(function(t){
+      if(t.closest('#ivci-print')||t.classList.contains('rt')||t.classList.contains('ivr-t'))return;
+      var hr=t.rows&&t.rows[0];if(!hr||!hr.querySelector('th'))return;
+      var h=[].map.call(hr.cells,function(c){return c.textContent.trim()});
+      t.classList.add(t.closest('.md')?'ivr-t':'rt');
+      [].slice.call(t.rows,1).forEach(function(r){if(r.cells.length<2)return;[].forEach.call(r.cells,function(c,i){if(h[i]&&!c.hasAttribute('data-l'))c.setAttribute('data-l',h[i])})});
+    });
+  }
+  new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(prep,30)}).observe(document.body,{childList:true,subtree:true});
+  prep();
+})();
+</script>
+
+<style id="ivc-quality-css">
+.q-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 14px}
+.q-kpi .st{padding:14px}
+.q-stars{color:#f5a524;letter-spacing:1px;white-space:nowrap}
+.q-stars i{color:#cfd8d3;font-style:normal}
+.q-row{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.q-bar{height:10px;border-radius:99px;background:rgba(120,140,130,.25);overflow:hidden}
+.q-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#10b981,#34d399)}
+.q-bar.low span{background:linear-gradient(90deg,#ef4444,#f97316)}
+.q-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.q-chip{border:1px solid var(--line);background:transparent;color:inherit;border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+.q-chip.on{background:#10b981;border-color:#10b981;color:#fff;font-weight:700}
+.q-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;display:grid;gap:6px}
+.q-card.low{border-color:#ef4444}
+.q-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.q-sub{font-size:13px;opacity:.75}
+.q-crit{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.q-note{margin:0;padding:8px 10px;border-radius:10px;background:rgba(120,140,130,.15);font-size:14px}
+.q-empty{padding:18px;text-align:center;opacity:.7}
+@media(max-width:560px){.q-row{grid-template-columns:110px 1fr 46px}}
+</style>
+<script id="ivc-quality">
+(function(){
+  var QR=[],QSEEN=null,QF="all",sub=null;
+  function E(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function stars(n){n=Math.max(0,Math.min(5,Math.round(n||0)));return '<span class="q-stars" aria-label="'+n+' sur 5">'+"★★★★★".slice(0,n)+'<i>'+"★★★★★".slice(0,5-n)+'</i></span>'}
+  function avg(a,k){var v=a.map(function(x){return x[k]}).filter(function(n){return n!=null});return v.length?v.reduce(function(s,n){return s+n},0)/v.length:null}
+  function f1(n){return n==null?"—":(Math.round(n*10)/10).toFixed(1).replace(".",",")}
+  function names(){var m={};try{U.forEach(function(u){m[u[4]]=u[0]})}catch(e){}return m}
+  function fmtD(d){try{return d.toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"})}catch(e){return""}}
+  function badge(){var n=QR.filter(function(x){return x.status==="new"&&x.rating_overall<=2}).length,b=document.getElementById("nqual");if(b){b.textContent=n;b.style.display=n?"inline":"none"}}
+  function notify(){
+    var ids=QR.map(function(x){return x.id});
+    if(QSEEN===null){QSEEN={};ids.forEach(function(i){QSEEN[i]=1});return}
+    QR.forEach(function(x){if(QSEEN[x.id])return;QSEEN[x.id]=1;
+      if(typeof ivcAlert==="function")ivcAlert({icon:x.rating_overall<=2?"⚠️":"⭐",title:"Nouvelle évaluation client : "+x.rating_overall+"/5",text:x.client+" → "+x.pro+" · "+x.label,label:"Voir",fn:function(){if(typeof go==="function")go("qualite")},sticky:true,tag:"qr"+x.id})})
+  }
+  async function load(){
+    if(typeof ivcClient==="undefined"||!ivcClient)return;
+    var q=await ivcClient.from("service_reviews").select("id,inspection_id,request_id,professional_id,owner_id,rating_overall,rating_professionalism,rating_punctuality,rating_welcome,comment,status,admin_note,handled_at,created_at").order("created_at",{ascending:false}).limit(500);
+    if(q.error)return;
+    var nm=names(),lab={};
+    try{INS.forEach(function(x){lab[x.id]=x.establishment_name||"Inspection"})}catch(e){}
+    try{R.forEach(function(x){lab[x[0]]=x[1]})}catch(e){}
+    try{AU.forEach(function(x){lab[x.id]=x.obj})}catch(e){}
+    QR=(q.data||[]).map(function(x){var insp=!!x.inspection_id;return Object.assign({},x,{insp:insp,client:nm[x.owner_id]||"Client",pro:nm[x.professional_id]||"Vétérinaire",label:lab[x.inspection_id||x.request_id]||(insp?"Inspection":"Demande"),d:new Date(x.created_at)})});
+    notify();badge();
+    if(typeof cur!=="undefined"&&cur==="qualite"&&typeof view==="function")view();
+  }
+  function criteria(){return[["Professionnalisme","rating_professionalism"],["Respect des horaires","rating_punctuality"],["Accueil et explications","rating_welcome"],["Satisfaction générale","rating_overall"]]}
+  function monthly(){
+    var now=new Date(),pts=[];
+    for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1),n=new Date(d.getFullYear(),d.getMonth()+1,1);
+      var a=QR.filter(function(x){return x.d>=d&&x.d<n});pts.push({l:d.toLocaleDateString("fr-FR",{month:"short"}),v:avg(a,"rating_overall"),n:a.length})}
+    var W=600,H=170,px=function(i){return 40+i*(W-70)/5},py=function(v){return 14+(5-v)*(H-44)/4},g="",path="";
+    for(var s=1;s<=5;s++)g+='<line x1="34" x2="'+(W-24)+'" y1="'+py(s)+'" y2="'+py(s)+'" stroke="currentColor" opacity=".15"/><text x="8" y="'+(py(s)+4)+'" font-size="11" fill="currentColor" opacity=".6">'+s+'</text>';
+    var first=true;pts.forEach(function(p,i){if(p.v==null)return;path+=(first?"M":"L")+px(i)+","+py(p.v);first=false});
+    var dots=pts.map(function(p,i){return(p.v==null?"":'<circle cx="'+px(i)+'" cy="'+py(p.v)+'" r="5" fill="#10b981"/><text x="'+px(i)+'" y="'+(py(p.v)-10)+'" font-size="11" text-anchor="middle" fill="currentColor">'+f1(p.v)+'</text>')+'<text x="'+px(i)+'" y="'+(H-6)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">'+E(p.l)+'</text>'}).join("");
+    return'<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="Évolution de la note moyenne">'+g+(path?'<path d="'+path+'" fill="none" stroke="#10b981" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>':"")+dots+'</svg>'
+  }
+  function viewQ(){
+    var app=document.getElementById("app");if(!app)return;
+    var n=QR.length,mean=avg(QR,"rating_overall"),sat=n?Math.round(100*QR.filter(function(x){return x.rating_overall>=4}).length/n):0,todo=QR.filter(function(x){return x.status==="new"&&x.rating_overall<=2}).length;
+    var h='<div class="hd"><div><h1>Qualité et satisfaction clients</h1><p>Évaluations laissées par les clients après une inspection ou une intervention</p></div></div>';
+    h+='<div class="q-kpi"><div class="st"><div><small>Note moyenne</small><strong>'+f1(mean)+' / 5</strong></div></div><div class="st"><div><small>Évaluations reçues</small><strong>'+n+'</strong></div></div><div class="st"><div><small>Clients satisfaits (4-5 ★)</small><strong>'+(n?sat+" %":"—")+'</strong></div></div><div class="st"><div><small>Mauvaises notes à traiter</small><strong>'+todo+'</strong></div></div></div>';
+    if(!n){app.innerHTML=h+'<div class="pn"><div class="q-empty">Aucune évaluation pour le moment. Les clients peuvent noter une visite ou une intervention dès qu’elle est terminée.</div></div>';return}
+    h+='<div class="pn"><div class="ph"><h2>Détail des notes</h2></div>'+criteria().map(function(c){var v=avg(QR,c[1]);return'<div class="q-row"><span>'+c[0]+'</span><div class="q-bar'+(v!=null&&v<3?" low":"")+'"><span style="width:'+(v?v*20:0)+'%"></span></div><b>'+f1(v)+'</b></div>'}).join("")+'</div>';
+    h+='<div class="pn" style="margin-top:14px"><div class="ph"><h2>Répartition des notes</h2></div>'+[5,4,3,2,1].map(function(s){var c=QR.filter(function(x){return x.rating_overall===s}).length;return'<div class="q-row"><span>'+stars(s)+'</span><div class="q-bar'+(s<=2?" low":"")+'"><span style="width:'+(n?100*c/n:0)+'%"></span></div><b>'+c+'</b></div>'}).join("")+'</div>';
+    h+='<div class="pn" style="margin-top:14px"><div class="ph"><h2>Évolution de la satisfaction</h2></div>'+monthly()+'</div>';
+    var by={};QR.forEach(function(x){(by[x.professional_id]=by[x.professional_id]||{name:x.pro,a:[]}).a.push(x)});
+    var rows=Object.keys(by).map(function(k){var o=by[k];return{name:o.name,n:o.a.length,avg:avg(o.a,"rating_overall"),low:o.a.filter(function(x){return x.rating_overall<=2}).length}}).sort(function(a,b){return b.avg-a.avg});
+    h+='<div class="pn" style="margin-top:14px"><div class="ph"><h2>Par vétérinaire</h2></div><table class="tb"><tr><th>Vétérinaire</th><th>Note moyenne</th><th>Évaluations</th><th>Mauvaises notes</th></tr>'+rows.map(function(r){return'<tr><td><b>'+E(r.name)+'</b></td><td>'+stars(r.avg)+' '+f1(r.avg)+'</td><td>'+r.n+'</td><td>'+(r.low?'<span class="tg">'+r.low+'</span>':"0")+'</td></tr>'}).join("")+'</table></div>';
+    var F=[["all","Toutes"],["insp","Inspections"],["req","Consultations et expertises"],["low","Mauvaises notes (1-2 ★)"],["todo","À traiter"]];
+    var list=QR.filter(function(x){return QF==="all"||(QF==="insp"&&x.insp)||(QF==="req"&&!x.insp)||(QF==="low"&&x.rating_overall<=2)||(QF==="todo"&&x.status==="new"&&x.rating_overall<=2)});
+    h+='<div class="pn" style="margin-top:14px"><div class="ph"><h2>Commentaires et évaluations</h2></div><div class="q-chips">'+F.map(function(f){return'<button type="button" class="q-chip'+(QF===f[0]?" on":"")+'" data-q="f" data-f="'+f[0]+'">'+f[1]+'</button>'}).join("")+'</div>';
+    h+=list.length?list.slice(0,60).map(function(x){
+      var crit=criteria().slice(0,3).map(function(c){return x[c[1]]!=null?'<span>'+c[0]+' : <b>'+x[c[1]]+'/5</b></span>':""}).join("");
+      return'<div class="q-card'+(x.rating_overall<=2?" low":"")+'"><div class="q-top"><div>'+stars(x.rating_overall)+' <b>'+x.rating_overall+'/5</b></div><span class="q-sub">'+fmtD(x.d)+'</span></div><div><b>'+E(x.pro)+'</b> <span class="q-sub">· '+(x.insp?"Inspection":"Demande")+' : '+E(x.label)+' · par '+E(x.client)+'</span></div>'+(crit?'<div class="q-crit">'+crit+'</div>':"")+(x.comment?'<p class="q-note">« '+E(x.comment)+' »</p>':"")+(x.status==="handled"?'<p class="q-sub">✔ Traité'+(x.admin_note?' : '+E(x.admin_note):"")+'</p>':(x.rating_overall<=2?'<div><button type="button" class="b1" data-q="h" data-id="'+x.id+'">Traiter cette réclamation</button></div>':""))+'</div>'
+    }).join(""):'<div class="q-empty">Aucune évaluation dans cette catégorie.</div>';
+    h+='</div>';
+    app.innerHTML=h;
+  }
+  function handle(id){
+    var x=QR.filter(function(y){return y.id===id})[0];if(!x||typeof modal!=="function")return;
+    modal('<h3>Traiter la réclamation</h3><p><b>'+E(x.pro)+'</b> · '+x.rating_overall+'/5<br>'+E(x.comment||"Aucun commentaire")+'</p><div class="fd">Note interne (suite donnée)<textarea id="qnote" rows="4" maxlength="1000" placeholder="Ex. : client rappelé, vétérinaire averti…"></textarea></div><div class="ac"><button class="b2" data-a="close">Annuler</button><button class="b1" id="qsave">Marquer comme traité</button></div>');
+    document.getElementById("qsave").onclick=async function(){var b=this;b.disabled=true;var r=await ivcClient.rpc("ivc_admin_handle_review",{p_id:id,p_note:document.getElementById("qnote").value});if(r.error){b.disabled=false;toast(r.error.message);return}close();toast("Réclamation traitée.");load()}
+  }
+  document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-q]");if(!t)return;if(t.dataset.q==="f"){QF=t.dataset.f;viewQ()}else if(t.dataset.q==="h")handle(t.dataset.id)});
+  var _v=view;view=function(){if(cur==="qualite")return viewQ();return _v.apply(this,arguments)};
+  var _l=ivcLoadAdminData;ivcLoadAdminData=async function(){var r=await _l.apply(this,arguments);try{await load()}catch(e){}return r};
+  setInterval(function(){if(typeof ivcUser==="undefined"||!ivcUser||typeof ivcClient==="undefined"||!ivcClient){sub=null;return}if(!sub||sub.u!==ivcUser.id)sub={u:ivcUser.id,c:ivcClient.channel("ivc-admin-reviews-"+ivcUser.id).on("postgres_changes",{event:"*",schema:"public",table:"service_reviews"},function(){load().catch(function(){})}).subscribe()}},3000);
 })();
 </script>
 </body></html>
