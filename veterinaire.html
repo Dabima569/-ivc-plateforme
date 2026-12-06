@@ -284,7 +284,7 @@ if(cur==="consult")return tbl("Mes consultations","Rendez-vous vidéo et terrain
 if(cur==="patients")return tbl("Mes patients","Dossiers des animaux qui vous sont confiés",["Patient","Espèce","Propriétaire","Dernier suivi","Dossier"],P.map(function(p,i){return["<b>"+esc(p[0])+"</b>",esc(p[1]),esc(p[2]),p[3],'<button class="sb" data-a="pat" data-i="'+i+'">Consulter</button>']}));
 if(cur==="analyses")return tbl("Mes analyses","Résultats du laboratoire IVC",["Dossier","Échantillon","Analyse","Statut","Action"],AN.map(function(a,i){return[esc(a[0]),esc(a[1]),esc(a[2]),'<span class="tg'+(a[3]==="À valider"?" w":"")+'">'+a[3]+'</span>',a[3]==="À valider"?'<button class="pb" data-a="val" data-i="'+i+'">Valider</button>':'<button class="sb" data-a="anv" data-i="'+i+'">Consulter</button>']}));
 if(cur==="docs")return tbl("Documents & rapports","Comptes rendus de mission",["Document","Date","Action"],DOC.map(function(d,i){return[esc(d[0]),d[1],'<button class="sb" data-a="docv" data-i="'+i+'">Ouvrir</button>']}),'<button class="pb" data-a="newrep">＋ Créer un rapport</button>');
-if(cur==="insp")return tbl("Inspections & audits","Visites attribuées par l’administration IVC",["Établissement","Type","Visite","Statut","Action"],INSP.map(function(x){var ac="";if(x.status==="assigned"||x.status==="scheduled")ac='<button class="sb" data-a="insp-start" data-id="'+x.id+'">Démarrer la visite</button> ';if(["assigned","scheduled","in_progress"].indexOf(x.status)>-1)ac+='<button class="pb" data-a="insp-form" data-id="'+x.id+'">Fiche d’inspection</button>';else if(x.status==="report_submitted"||x.status==="completed")ac='<button class="sb" data-a="insp-view" data-id="'+x.id+'">Voir le rapport</button>';return["<b>"+esc(x.establishment_name)+"</b><br><small>"+esc(x.location||"")+"</small>",esc(IVCI.KD[x.kind])+"<br><small>"+esc(IVCI.ET[x.establishment_type])+"</small>",x.scheduled_at?IVCI.fmt(x.scheduled_at,1):"À programmer",'<span class="tg">'+esc(IVCI.ST[x.status])+"</span>",ac]}));
+if(cur==="insp")return tbl("Inspections & audits","Visites attribuées par l’administration IVC",["Établissement","Type","Visite","Statut","Action"],INSP.map(function(x){var ac="";if(x.status==="assigned"||x.status==="scheduled")ac='<button class="pb" data-a="insp-start" data-id="'+x.id+'">Démarrer la visite</button> <button class="sb" data-a="insp-form" data-id="'+x.id+'">Ouvrir la fiche</button>';else if(x.status==="in_progress")ac='<button class="pb" data-a="insp-form" data-id="'+x.id+'">Terminer la visite et envoyer le rapport</button>';else if(x.status==="report_submitted"||x.status==="completed")ac='<button class="sb" data-a="insp-view" data-id="'+x.id+'">Voir le rapport</button>';return["<b>"+esc(x.establishment_name)+"</b><br><small>"+esc(x.location||"")+"</small>",esc(IVCI.KD[x.kind])+"<br><small>"+esc(IVCI.ET[x.establishment_type])+"</small>",x.scheduled_at?IVCI.fmt(x.scheduled_at,1):"À programmer",'<span class="tg">'+esc(IVCI.ST[x.status])+"</span>",ac]}));
 if(cur==="aide"){app.innerHTML='<div class="hd"><div><h1>Assistance IVC</h1><p>Support administratif et technique</p></div></div><div class="card"><div class="ph"><h2>Nous contacter</h2></div><div class="qa" style="display:flex;gap:10px;flex-wrap:wrap;padding:6px 18px 18px"><a class="pb" style="text-decoration:none" href="tel:+2250716049347">📞 +225 07 16 04 93 47</a><a class="sb" style="text-decoration:none" href="mailto:support@ivc.ci">✉️ support@ivc.ci</a><button class="sb" data-v="msg">💬 Mes conversations clients</button></div></div>';return}
 if(cur==="msg")return tbl("Messagerie IVC","Messages des clients qui vous sont attribués par l’administration IVC",["Client · demande","Dernier message","Action"],MSG.map(function(m,i){return["<b>"+esc(m[0])+"</b>"+(m[2]?' <span class="tg w">À répondre</span>':""),esc(m[1]),'<button class="sb" data-a="msgo" data-i="'+i+'">Ouvrir</button>']}));
 if(cur==="agenda"){app.innerHTML='<div class="hd"><div><h1>Agenda & disponibilités</h1><p>Indiquez vos créneaux pour recevoir des missions</p></div><button class="pb" data-a="saveav">Enregistrer</button></div><div class="g2"><div class="card"><div class="ph"><h2>Disponibilités hebdomadaires</h2></div><div class="sl"><span></span><b>Matin</b><b>Après-midi</b>'+Object.keys(SL).map(function(d){return'<span>'+d+'</span><button data-a="slot" data-d="'+d+'" data-k="0" class="'+(SL[d][0]?"on":"")+'">8h–12h</button><button data-a="slot" data-d="'+d+'" data-k="1" class="'+(SL[d][1]?"on":"")+'">14h–18h</button>'}).join("")+'</div></div><div class="card"><div class="ph"><h2>Prochains rendez-vous</h2></div>'+C.map(agc).join("")+'</div></div>';return}
@@ -353,9 +353,9 @@ function ivcVetError(m){var e=$("#ivc-auth-error");if(e)e.textContent=m}
 function ivcVetClient(){if(!window.supabase||!window.supabase.createClient)throw new Error("La bibliothèque Supabase n’a pas pu être chargée.");ivcClient=window.supabase.createClient(IVC_URL,IVC_KEY,{auth:{storageKey:"ivc-vet-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-a^='insp-']");if(!t)return;var a=t.dataset.a,id=t.dataset.id;if(a==="insp-start")ivcInspStart(id);else if(a==="insp-form")ivcInspForm(id);else if(a==="insp-view")ivcInspViewV(id);else if(a==="insp-save")ivcInspSave(id,false);else if(a==="insp-submit")ivcInspSave(id,true);else if(a==="insp-print")IVCI.print(window._ivciHtml||"")});
 async function ivcInspStart(id){var r=await ivcClient.rpc("ivc_set_inspection_status",{p_id:id,p_status:"in_progress"});if(r.error){toast(r.error.message);return}toast("Visite démarrée.");ivcLoadVetData().catch(function(e){toast(e.message)})}
-async function ivcInspForm(id){var x=INSP.find(function(y){return y.id===id});if(!x)return;var a=await ivcClient.from("inspection_reports").select("*").eq("inspection_id",id).maybeSingle();var b=await ivcClient.from("inspection_findings").select("*").eq("inspection_id",id).order("created_at");modal('<h3>Fiche — '+esc(x.establishment_name)+'</h3><p>'+esc(IVCI.KD[x.kind])+' · '+esc(IVCI.ET[x.establishment_type])+'</p>'+IVCI.form(a.data,b.data||[])+'<div class="ac"><button class="sb" data-a="close">Fermer</button><button class="sb" data-a="insp-save" data-id="'+id+'">Enregistrer</button><button class="pb" data-a="insp-submit" data-id="'+id+'">Soumettre</button></div>');IVCI.bind($("#md"))}
-async function ivcInspSave(id,sub){var d=IVCI.collect($("#md"));if(sub&&!confirm("Soumettre le rapport à l’administration ? Il ne sera plus modifiable."))return;var r=await ivcClient.rpc("ivc_save_inspection_report",{p_id:id,p_checklist:d.checklist,p_conclusion:d.conclusion,p_recommendations:d.recommendations,p_findings:d.findings,p_submit:sub});if(r.error){toast(r.error.message);return}toast(sub?"Rapport soumis à l’administration.":"Brouillon enregistré.");if(sub)close();ivcLoadVetData().catch(function(e){toast(e.message)})}
-async function ivcInspViewV(id){var x=INSP.find(function(y){return y.id===id});if(!x)return;var a=await ivcClient.from("inspection_reports").select("*").eq("inspection_id",id).maybeSingle();var b=await ivcClient.from("inspection_findings").select("*").eq("inspection_id",id).order("created_at");var h=IVCI.report(x,a.data,b.data||[]);window._ivciHtml=h;modal('<div style="max-height:62vh;overflow:auto">'+h+'</div><div class="ac"><button class="sb" data-a="close">Fermer</button><button class="pb" data-a="insp-print">Imprimer</button></div>')}
+async function ivcInspForm(id){var x=INSP.find(function(y){return y.id===id});if(!x)return;var a=await ivcClient.from("inspection_reports").select("*").eq("inspection_id",id).maybeSingle();var b=await ivcClient.from("inspection_findings").select("*").eq("inspection_id",id).order("created_at");modal('<h3>Fiche — '+esc(x.establishment_name)+'</h3><p>'+esc(IVCI.KD[x.kind])+' · '+esc(IVCI.ET[x.establishment_type])+'</p>'+(x.status==="in_progress"?'<p style="margin:0 0 8px;padding:9px 12px;border-radius:10px;background:rgba(16,185,129,.12);font-size:14px">Visite terminée ? Complétez la conclusion, puis appuyez sur « Terminer la visite et envoyer le rapport ».</p>':'')+IVCI.form(a.data,b.data||[])+'<div class="ac"><button class="sb" data-a="close">Fermer</button><button class="sb" data-a="insp-save" data-id="'+id+'">Enregistrer le brouillon</button><button class="pb" data-a="insp-submit" data-id="'+id+'">Terminer la visite et envoyer le rapport</button></div>');IVCI.bind($("#md"))}
+async function ivcInspSave(id,sub){var d=IVCI.collect($("#md"));if(sub&&!confirm("Terminer la visite et envoyer le rapport à l’administration ? Il ne sera plus modifiable."))return;var r=await ivcClient.rpc("ivc_save_inspection_report",{p_id:id,p_checklist:d.checklist,p_conclusion:d.conclusion,p_recommendations:d.recommendations,p_findings:d.findings,p_submit:sub});if(r.error){toast(r.error.message);return}toast(sub?"Visite terminée : rapport envoyé à l’administration.":"Brouillon enregistré.");if(sub)close();ivcLoadVetData().catch(function(e){toast(e.message)})}
+async function ivcInspViewV(id){var x=INSP.find(function(y){return y.id===id});if(!x)return;var a=await ivcClient.from("inspection_reports").select("*").eq("inspection_id",id).maybeSingle();var b=await ivcClient.from("inspection_findings").select("*").eq("inspection_id",id).order("created_at");var h=IVCI.report(x,a.data,b.data||[]);window._ivciHtml=h;modal('<div class="ivc-rep-body" style="max-height:62vh;overflow:auto">'+h+'</div><div class="ac"><button class="sb" data-a="close">Fermer</button><button class="pb" data-a="insp-print">Imprimer</button></div>')}
 var IVC_PREV_ST={};
 function ivcCancelSeen(){try{return JSON.parse(localStorage.getItem("ivc_vet_cancel_seen")||"[]")}catch(e){return[]}}
 function ivcCancelBanner(){
@@ -816,10 +816,12 @@ var ac=null,unread=0,base=document.title,mute=false;
 try{mute=localStorage.getItem("ivc_alert_mute")==="1"}catch(e){}
 var mb=document.createElement("button");mb.id="ivca-mute";mb.type="button";document.body.appendChild(mb);
 function paint(){mb.textContent=mute?"🔕":"🔔";mb.title=mb.ariaLabel=mute?"Activer le son des alertes":"Couper le son des alertes"}paint();
-mb.onclick=function(){mute=!mute;try{localStorage.setItem("ivc_alert_mute",mute?"1":"0")}catch(e){}paint()};
+mb.onclick=function(){mute=!mute;try{localStorage.setItem("ivc_alert_mute",mute?"1":"0")}catch(e){}paint();if(!mute){unlock();setTimeout(chime,60)}};
 function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}
-["pointerdown","keydown"].forEach(function(e){addEventListener(e,unlock,{once:true,passive:true})});
+["pointerdown","keydown","touchend","click"].forEach(function(e){addEventListener(e,unlock,{once:true,passive:true})});
 function chime(){if(mute||!ac)return;try{[[880,0],[1175,.17]].forEach(function(n){var t=ac.currentTime+n[1],o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.4)})}catch(e){}}
+function ring(){if(mute||!ac)return;try{if(ac.state==="suspended")ac.resume();var t0=ac.currentTime+.03;for(var r=0;r<3;r++){[[784,0],[988,.16],[1175,.32],[988,.5],[1175,.68]].forEach(function(n){var t=t0+r*1.2+n[1],o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o.type="triangle";o2.type="sine";o.frequency.value=n[0];o2.frequency.value=n[0]*2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.34,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g);o2.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+.34);o2.stop(t+.34)})}}catch(e){}}
+window.ivcRing=ring;
 window.ivcAlert=function(o){
  if(o.tag){var old=box.querySelector('[data-tag="'+o.tag+'"]');if(old)old.remove()}
  var el=document.createElement("div");el.className="ivca";if(o.tag)el.dataset.tag=o.tag;el.setAttribute("role","alert");
@@ -829,7 +831,7 @@ window.ivcAlert=function(o){
  el.querySelector(".ivca-x").onclick=function(){el.remove()};
  box.prepend(el);while(box.children.length>4)box.lastChild.remove();
  if(!o.sticky)setTimeout(function(){el.remove()},12000);
- chime();try{if(navigator.vibrate)navigator.vibrate([180,80,180])}catch(e){}
+ var big=o.sticky||/mission|demande|commande|inspection|annul|rendez|expertise|rapport|évalu|intervention|paiement/i.test(o.title||"");if(big){ring();try{if(navigator.vibrate)navigator.vibrate([300,120,300,120,300])}catch(e){}}else{chime();try{if(navigator.vibrate)navigator.vibrate([180,80,180])}catch(e){}}
  if(document.hidden){unread++;document.title="("+unread+") "+base;try{if("Notification" in window&&Notification.permission==="granted")new Notification(o.title,{body:o.text||""})}catch(e){}}
 };
 document.addEventListener("visibilitychange",function(){if(!document.hidden){unread=0;document.title=base}});
@@ -975,6 +977,69 @@ html.ivc-nolock,html.ivc-nolock body{overflow:hidden}
     if(p.classList.contains('ivc-gps-moved')||p.classList.contains('ivc-gps-min'))return;
     var c=document.getElementById('ivc-gps-close');if(c)c.click();
   },true);
+})();
+</script>
+
+<style id="ivc-mobile-fix2">
+/* ===== Fenêtres : boutons d'action toujours visibles ===== */
+.md .ac{position:sticky;bottom:-22px;background:var(--card);padding:12px 0 2px;margin-top:14px;flex-wrap:wrap;z-index:2;border-top:1px solid var(--line)}
+.md .ac button{min-height:44px}
+.md.ivc-rep{width:min(860px,100%);max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;padding:18px}
+.md.ivc-rep .ivc-rep-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.md.ivc-rep .ivc-rep-hint{flex:none;margin:10px 0 0;padding:9px 12px;border-radius:10px;background:rgba(16,185,129,.12);font-size:14px}
+.md.ivc-rep .ac{position:static;flex:none;border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+@media(max-width:640px){
+ .mb{align-items:flex-end;padding:0}
+ .md{width:100%!important;max-width:100%;border-radius:22px 22px 0 0!important;padding:18px 16px;max-height:94vh;max-height:94dvh}
+ .md .ac button{flex:1 1 46%;white-space:normal}
+ .md.ivc-rep{padding:16px 14px}
+}
+/* ===== Tableau du rapport : lecture en fiches sur téléphone ===== */
+@media screen and (max-width:640px){
+ .ivr-t,.ivr-t tbody{display:block!important;width:100%!important}
+ .ivr-t tr:first-child{display:none!important}
+ .ivr-t tr{display:block!important;border:1px solid rgba(120,140,130,.45);border-radius:12px;padding:8px 12px;margin:0 0 10px}
+ .ivr-t td{display:block!important;border:0!important;padding:5px 0!important;background:transparent!important}
+ .ivr-t td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.65}
+}
+/* ===== Tableaux des pages : fiches sur téléphone (plus de colonnes coupées) ===== */
+@media screen and (max-width:720px){
+ table.rt{display:block!important;width:100%!important;min-width:0!important;border:0!important}
+ table.rt thead{display:none!important}
+ table.rt tbody{display:block!important;width:100%!important}
+ table.rt tr{display:block!important;width:100%!important;box-sizing:border-box;border:1px solid var(--line)!important;border-radius:14px;padding:10px 14px;margin:0 0 12px;background:var(--card)}
+ table.rt tr:first-child:has(th){display:none!important}
+ table.rt td{display:flex!important;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;border:0!important;padding:7px 0!important;text-align:right;min-width:0;word-break:break-word}
+ table.rt td br{display:none}
+ table.rt td small{flex:0 0 100%;text-align:right;opacity:.75}
+ table.rt td::before{content:attr(data-l);flex:0 0 36%;text-align:left;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;opacity:.65}
+ table.rt td[data-l="Action"],table.rt td[data-l="Actions"]{display:flex!important;flex-wrap:wrap;justify-content:flex-start;text-align:left;gap:8px;padding-top:10px!important}
+ table.rt td[data-l="Action"]::before,table.rt td[data-l="Actions"]::before{display:none}
+ table.rt td[data-l="Action"] button,table.rt td[data-l="Actions"] button{flex:1 1 auto;min-height:42px}
+}
+</style>
+<style id="ivc-paper-css">
+/* ===== Rapport : feuille blanche lisible en mode nuit comme en mode jour ===== */
+.ivc-rep-body,.ivc-paper,.ivci-repbox{background:#fff!important;color:#10251d!important;border-radius:14px}
+.ivc-paper,.ivci-repbox{padding:14px}
+.ivc-rep-body{padding:14px}
+.ivc-rep-body *,.ivc-paper *,.ivci-repbox *{color:inherit}
+.ivc-rep-body th,.ivc-paper th{color:#4a5f55!important}
+</style>
+<script id="ivc-mobile-fix-js">
+(function(){
+  var tm=null;
+  function prep(){
+    document.querySelectorAll('table').forEach(function(t){
+      if(t.closest('#ivci-print')||t.classList.contains('rt')||t.classList.contains('ivr-t'))return;
+      var hr=t.rows&&t.rows[0];if(!hr||!hr.querySelector('th'))return;
+      var h=[].map.call(hr.cells,function(c){return c.textContent.trim()});
+      t.classList.add(t.closest('.md')?'ivr-t':'rt');
+      [].slice.call(t.rows,1).forEach(function(r){if(r.cells.length<2)return;[].forEach.call(r.cells,function(c,i){if(h[i]&&!c.hasAttribute('data-l'))c.setAttribute('data-l',h[i])})});
+    });
+  }
+  new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(prep,30)}).observe(document.body,{childList:true,subtree:true});
+  prep();
 })();
 </script>
 </body></html>
