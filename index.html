@@ -2548,8 +2548,9 @@ body .sh-fbar span{flex:none!important}
 .ivcc-a .go{grid-column:2/4;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .ivcc-a .go button{border:0;border-radius:99px;padding:9px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;background:#087A43;color:#fff;min-height:40px}
 .ivcc-a .go button.o{background:#fff;color:#087A43;border:1px solid #087A43}
-#ivcc-mute{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:1px solid #cfe3d6;background:#fff;font-size:20px;z-index:2147482000;box-shadow:0 6px 18px rgba(5,61,35,.2);cursor:pointer;display:none}
+#ivcc-mute{position:fixed;left:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:38px;height:38px;opacity:.9;border-radius:50%;border:1px solid #cfe3d6;background:#fff;font-size:20px;z-index:2147482000;box-shadow:0 6px 18px rgba(5,61,35,.2);cursor:pointer;display:none}
 #ivcc-mute.on{display:block}
+body:has(.sh-sheet:not([hidden])) #ivcc-mute{display:none!important}
 .ivcc-rate{border:1px solid #f5a524;background:#fff8e8;color:#8a5a00;border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:38px;margin:4px 0 0}
 .ivcc-done{display:inline-block;background:#e4f7e9;color:#14663a;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;margin:4px 0 0}
 .ivcc-ov{position:fixed;inset:0;background:rgba(3,25,18,.6);z-index:2147483100;display:flex;align-items:flex-end;justify-content:center;padding:0}
@@ -6516,7 +6517,7 @@ function showMini(i){if(!sheet.hidden)return;var p=P[i];if(!p||!C[i])return;var 
  m.hidden=false;m.dataset.i=i;clearTimeout(miniT);miniT=setTimeout(hideMini,8000)}
 function setMode(m){mode=m;[].forEach.call(sheet.querySelectorAll('.sh-mode'),function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===m))});
  var a=$('sh-adr'),l=$('sh-lab');if(a)a.hidden=m==='retrait';if(l)l.innerHTML=m==='retrait'?'🏬 Retrait gratuit en boutique IVC : <b>'+LAB+'</b>. Vous êtes prévenu dès que la commande est prête.':'🚚 Frais et délai de livraison confirmés par IVC selon votre adresse.';items()}
-function er(t){var e=$('sh-er');e.textContent=t;e.hidden=!t}
+function er(t){var e=$('sh-er');if(!e)return;e.textContent=t;e.hidden=!t}
 function val(i){return($(i)||{}).value?$(i).value.trim():''}
 function simOn(){try{return /[?&]simulation=1/.test(location.search)||localStorage.getItem('ivc_sim')==='1'}catch(e){return false}}
 function simOrder(nm,ph,ct,ad,rk){var items=[],sum0=0,unk=0;for(var k in C){var p=P[k],u=p.p===null?null:p.p,ln=u===null?null:u*C[k];if(ln===null)unk++;else sum0+=ln;items.push({name:p.n,qty:C[k],unit:u,line:ln})}
