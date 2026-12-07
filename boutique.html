@@ -234,8 +234,8 @@ function paint(){mb.textContent=mute?"🔕":"🔔";mb.title=mb.ariaLabel=mute?"A
 mb.onclick=function(){mute=!mute;try{localStorage.setItem("ivc_alert_mute",mute?"1":"0")}catch(e){}paint();if(!mute){unlock();setTimeout(chime,60)}};
 function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}
 ["pointerdown","keydown","touchend","click"].forEach(function(e){addEventListener(e,unlock,{once:true,passive:true})});
-function chime(){if(mute||!ac)return;try{[[880,0],[1175,.17]].forEach(function(n){var t=ac.currentTime+n[1],o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.4)})}catch(e){}}
-function ring(){if(mute||!ac)return;try{if(ac.state==="suspended")ac.resume();var t0=ac.currentTime+.03;for(var r=0;r<3;r++){[[784,0],[988,.16],[1175,.32],[988,.5],[1175,.68]].forEach(function(n){var t=t0+r*1.2+n[1],o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o.type="triangle";o2.type="sine";o.frequency.value=n[0];o2.frequency.value=n[0]*2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.34,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g);o2.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+.34);o2.stop(t+.34)})}}catch(e){}}
+function chime(){if(mute||!ac)return;try{var t=ac.currentTime+.02,o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=1568;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.5)}catch(e){}}
+function ring(){if(mute||!ac)return;try{if(ac.state==="suspended")ac.resume();var t0=ac.currentTime+.03;[[0,2093],[.11,2637],[.22,3136],[.95,2093],[1.06,2637],[1.17,3136]].forEach(function(n){var t=t0+n[0],f=n[1],o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),g2=ac.createGain();o.type="sine";o2.type="sine";o.frequency.value=f;o2.frequency.value=f*2.76;g2.gain.value=.35;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.55);o.connect(g);o2.connect(g2);g2.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+.6);o2.stop(t+.6)})}catch(e){}}
 window.ivcRing=ring;
 window.ivcAlert=function(o){
  if(o.tag){var old=box.querySelector('[data-tag="'+o.tag+'"]');if(old)old.remove()}
@@ -246,7 +246,7 @@ window.ivcAlert=function(o){
  el.querySelector(".ivca-x").onclick=function(){el.remove()};
  box.prepend(el);while(box.children.length>4)box.lastChild.remove();
  if(!o.sticky)setTimeout(function(){el.remove()},12000);
- var big=o.sticky||/mission|demande|commande|inspection|annul|rendez|expertise|rapport|évalu|intervention|paiement/i.test(o.title||"");if(big){ring();try{if(navigator.vibrate)navigator.vibrate([300,120,300,120,300])}catch(e){}}else{chime();try{if(navigator.vibrate)navigator.vibrate([180,80,180])}catch(e){}}
+ var big=o.sticky||/mission|demande|commande|inspection|annul|rendez|expertise|rapport|évalu|intervention|paiement/i.test(o.title||"");if(big){ring();try{if(navigator.vibrate)navigator.vibrate([120,60,120,60,260])}catch(e){}}else{chime();try{if(navigator.vibrate)navigator.vibrate([180,80,180])}catch(e){}}
  if(document.hidden){unread++;document.title="("+unread+") "+base;try{if("Notification" in window&&Notification.permission==="granted")new Notification(o.title,{body:o.text||""})}catch(e){}}
 };
 document.addEventListener("visibilitychange",function(){if(!document.hidden){unread=0;document.title=base}});
@@ -339,7 +339,8 @@ async function enter(user){var r=await sb.from("profiles").select("id,full_name,
  if(r.error||r.data.role!=="responsable_boutique"||r.data.is_suspended){await sb.auth.signOut({scope:"local"});throw new Error("Ce compte n’a pas le rôle Responsable boutique actif.")}
  me=r.data;me.email=user.email;AV=me.avatar_url||"";SN=null;$("#gate").style.display="none";who();await load();clearInterval(poll);poll=setInterval(function(){if(!document.hidden)load()},20000);if(ch)sb.removeChannel(ch);ch=sb.channel("ivc-shop-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"purchases"},function(){load()}).subscribe()}
 async function boot(){try{if(!window.supabase)throw new Error("La bibliothèque Supabase n’a pas pu être chargée.");
- sb=window.supabase.createClient(IVC_URL,IVC_KEY,{auth:{storageKey:"ivc-shop-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ try{localStorage.removeItem("ivc-shop-auth")}catch(e){}
+ sb=window.supabase.createClient(IVC_URL,IVC_KEY,{auth:{storage:(function(){try{return window.sessionStorage}catch(e){return undefined}})(),storageKey:"ivc-shop-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  var s=(await sb.auth.getSession()).data.session;
  if(INVITE){await new Promise(function(r){setTimeout(r,600)});s=(await sb.auth.getSession()).data.session;if(s){$("#loginForm").style.display="none";$("#pwdForm").style.display="";$("#gsub").textContent="Bienvenue. Choisissez votre mot de passe pour activer votre compte.";return}else gerr("Le lien d’invitation a expiré. Demandez une nouvelle invitation à l’administration IVC.")}
  else if(s)await enter(s.user)}catch(e){gerr(e.message)}}
