@@ -2549,7 +2549,7 @@ body .sh-fbar span{flex:none!important}
 .ivcc-a .go button{border:0;border-radius:99px;padding:9px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;background:#087A43;color:#fff;min-height:40px}
 .ivcc-a .go button.o{background:#fff;color:#087A43;border:1px solid #087A43}
 #ivcc-mute{position:fixed;left:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:38px;height:38px;opacity:.9;border-radius:50%;border:1px solid #cfe3d6;background:#fff;font-size:20px;z-index:2147482000;box-shadow:0 6px 18px rgba(5,61,35,.2);cursor:pointer;display:none}
-#ivcc-mute.on{display:block}
+#ivcc-mute,#ivcc-mute.on{display:none!important}
 body:has(.sh-sheet:not([hidden])) #ivcc-mute{display:none!important}
 .ivcc-rate{border:1px solid #f5a524;background:#fff8e8;color:#8a5a00;border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:38px;margin:4px 0 0}
 .ivcc-done{display:inline-block;background:#e4f7e9;color:#14663a;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;margin:4px 0 0}
@@ -2779,6 +2779,7 @@ body.ivc-modal-active{overflow:hidden}
 .dv-wrap{min-height:100%}
 .dv-top{display:flex;align-items:center;gap:14px;height:68px;padding:0 24px;background:#fff;border-bottom:1px solid #e0e9e4;position:sticky;top:0;z-index:5}
 .dv-top .sp{flex:1}
+.dv-bell{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #cfe3d6;background:#fff;font-size:19px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.dv-bell:active{background:#e4f7e9}
 .dv-brand{display:flex;align-items:center;gap:11px;font-weight:800;color:#053d23;line-height:1.15}
 .dv-brand b{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#087A43;color:#fff;font-size:15px;letter-spacing:.5px}
 .dv-brand small{display:block;font-size:12px;font-weight:600;color:#5c6c7d}
@@ -4721,7 +4722,7 @@ async function load(){
 function side(){return '<nav class="cd-side" aria-label="Espace client"><div class="cd-logo"><b>IVC</b><small>Ivoire Vet Consulting</small></div><span class="cd-badge">'+(S.role==='eleveur'?'Espace Éleveur':'Espace Client')+'</span>'
  +navList().map(function(n){return '<button class="cd-nav'+(S.tab===n[0]?' on':'')+'" data-go="'+n[0]+'">'+n[1]+' '+n[2]+'</button>'}).join('')
  +'<button class="cd-nav cd-out" data-out>⎋ Déconnexion</button></nav>'}
-function head(){var n=esc(S.name);return '<header class="cd-head"><div><h1>'+hello()+', '+n+' 👋</h1><p>Bienvenue dans votre espace IVC. Suivez la santé de vos animaux et gérez vos services.</p></div><span class="sp"></span><button type="button" class="cd-public-back" data-public>Retour au site public</button><div class="cd-bell" aria-label="Notifications">🔔</div><div class="cd-user"><span class="cd-av">'+esc((S.name||'?').trim().charAt(0).toUpperCase())+'</span><span>'+n+'</span></div></header>'}
+function head(){var n=esc(S.name);return '<header class="cd-head"><div><h1>'+hello()+', '+n+' 👋</h1><p>Bienvenue dans votre espace IVC. Suivez la santé de vos animaux et gérez vos services.</p></div><span class="sp"></span><button type="button" class="cd-public-back" data-public>Retour au site public</button><div class="cd-bell" role="button" tabindex="0" style="cursor:pointer" aria-label="Sonnerie des notifications" title="Activer ou couper la sonnerie">'+(window.ivcIsMuted&&ivcIsMuted()?'🔕':'🔔')+'</div><div class="cd-user"><span class="cd-av">'+esc((S.name||'?').trim().charAt(0).toUpperCase())+'</span><span>'+n+'</span></div></header>'}
 function tile(c,i,v,l,g){return '<button class="cd-tile '+c+'" data-go="'+g+'"><i>'+i+'</i><b>'+v+'</b><span>'+l+'</span></button>'}
 function nextRdv(){var up=S.data.req.filter(function(x){return ['pending','accepted','date_proposed'].indexOf(x.status)>-1});if(!up.length)return null;var now=Date.now(),best=null,bt=0;up.forEach(function(x){var j=info(x);if(j.date){var t=new Date(j.date+(j.time?'T'+j.time:'')).getTime();if(!isNaN(t)&&t>=now-864e5&&(!best||t<bt)){best=x;bt=t}}});return best||up[0]}
 function dash(){var d=S.data,up=d.req.filter(function(x){return ['pending','accepted','date_proposed'].indexOf(x.status)>-1}).length,run=d.req.filter(function(x){return x.status==='in_progress'}).length,nr=nextRdv(),h='';
@@ -4865,7 +4866,7 @@ root.addEventListener('click',async function(e){var t=e.target.closest('[data-go
 /* ===== Nouveau design du tableau de bord (parents d'animaux / éleveurs) ===== */
 function ini(n){return esc((n||'?').charAt(0).toUpperCase())}
 function side(){return '<nav class="dv-side" aria-label="Espace client">'+navList().map(function(n){return '<button class="dv-nav'+((S.tab===n[0]||(S.tab==='video'&&n[0]==='consults'))?' on':'')+'" data-go="'+n[0]+'"><i>'+n[1]+'</i>'+n[2]+'</button>'}).join('')+'<button class="dv-nav dv-out" data-out><i>⎋</i>Déconnexion</button></nav>'}
-function head(){return '<header class="dv-top"><div class="dv-brand"><b>IVC</b><span>Ivoire Vet Consulting<small>'+(S.role==='eleveur'?'Espace Éleveur':'Espace Parents d’animaux')+'</small></span></div><span class="sp"></span><button type="button" class="dv-ghost" data-public>Retour au site public</button><div class="dv-user"><span class="dv-av">'+ini(S.name)+'</span><span class="dv-uname">'+esc(S.name)+'</span></div></header>'}
+function head(){return '<header class="dv-top"><div class="dv-brand"><b>IVC</b><span>Ivoire Vet Consulting<small>'+(S.role==='eleveur'?'Espace Éleveur':'Espace Parents d’animaux')+'</small></span></div><span class="sp"></span><button type="button" class="dv-ghost" data-public>Retour au site public</button><button type="button" class="dv-bell" aria-label="Sonnerie des notifications" title="Activer ou couper la sonnerie">'+(window.ivcIsMuted&&ivcIsMuted()?'🔕':'🔔')+'</button><div class="dv-user"><span class="dv-av">'+ini(S.name)+'</span><span class="dv-uname">'+esc(S.name)+'</span></div></header>'}
 function draw(msg){root.innerHTML='<div class="dv-wrap">'+head()+'<div class="dv-shell">'+side()+'<main class="dv-main">'+(msg||view())+'</main></div></div>'}
 function kindLbl(x){return x.kind==='audit'?'Audit d’hygiène':'Inspection sanitaire'}
 function auditItems(){var d=S.data,a=d.ins.map(function(x){return {n:x.establishment_name||'Établissement',k:kindLbl(x)+(x.scheduled_at?' · visite le '+fd(x.scheduled_at):''),s:x.status,d:x.created_at,rid:x.id,rt:'inspection',pro:x.expert_id}});
@@ -4963,7 +4964,7 @@ async function build(uid,email,p){
   var audH=aud.length?aud.map(function(x){return '<div class="dv-row"><span class="dv-ic">🛡️</span><div class="dv-tx"><b>'+esc(x.establishment_name||'Établissement')+'</b><small>'+esc(kindV(x))+(x.scheduled_at?' · visite : '+esc(fdt(x.scheduled_at)):'')+'</small></div>'+pill(x.status)+'</div>'}).join(''):'<p class="cd-note">Aucune inspection pour le moment.</p>';
   var nav=function(ic,t,a,on){return '<button class="dv-nav'+(on?' on':'')+'"'+(a?' data-en="'+a+'"':'')+'><i>'+ic+'</i>'+t+'</button>'};
   var kp=function(ic,v,l,sub,d){return '<div class="dv-card dv-kpi s3"><i>'+ic+'</i><b>'+v+'</b><span>'+l+'</span><small>'+sub+(d?' · <em>'+d+'</em>':'')+'</small></div>'};
-  return '<div class="dv-wrap"><header class="dv-top"><div class="dv-brand"><b>IVC</b><span>Ivoire Vet Consulting<small>Espace Entreprise Vétérinaire</small></span></div><span class="sp"></span><button type="button" class="dv-ghost" data-en="public">Retour au site public</button><div class="dv-user">'+av+'<span class="dv-uname">'+esc(org)+'</span></div></header>'
+  return '<div class="dv-wrap"><header class="dv-top"><div class="dv-brand"><b>IVC</b><span>Ivoire Vet Consulting<small>Espace Entreprise Vétérinaire</small></span></div><span class="sp"></span><button type="button" class="dv-ghost" data-en="public">Retour au site public</button><button type="button" class="dv-bell" aria-label="Sonnerie des notifications" title="Activer ou couper la sonnerie">'+(window.ivcIsMuted&&ivcIsMuted()?'🔕':'🔔')+'</button><div class="dv-user">'+av+'<span class="dv-uname">'+esc(org)+'</span></div></header>'
   +'<div class="dv-shell"><nav class="dv-side" aria-label="Espace entreprise">'+nav('🏠','Accueil','',1)+nav('🎥','Consultations','rdv')+nav('🏠','Interventions','vet')+nav('🛡️','Audit et expertise','sa')+nav('🧪','Analyses','lims')+nav('⎋','Déconnexion','out').replace('class="dv-nav"','class="dv-nav dv-out"')+'</nav>'
   +'<main class="dv-main"><h1 class="dv-hello">Bienvenue, '+esc(org)+'</h1><p class="dv-sub">Gérez votre activité vétérinaire, vos services, vos inspections, vos expertises et vos demandes sur IVC.</p><div class="ivc-onsite-slot">'+(window.ivcOnsiteCard?window.ivcOnsiteCard():'')+'</div><div class="dv-grid">'
   +kp('🎥',n30(cons),'Consultations','30 derniers jours',dl(n30(cons),nP(cons)))+kp('🏠',n30(intv),'Interventions','30 derniers jours',dl(n30(intv),nP(intv)))+kp('🛡️',sv[2][1],'Inspections &amp; hygiène','En cours','')+kp('🧪',n30(done,'updated_at'),'Analyses (LIMS)','Terminées, 30 jours',dl(n30(done,'updated_at'),nP(done,'updated_at')))
@@ -5882,13 +5883,17 @@ window.ivcOrders={key:K,list:rd,
   /* ---------- sonnerie ---------- */
   function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}}
   ["pointerdown","keydown","touchend","click"].forEach(function(e){addEventListener(e,unlock,{once:true,passive:true})});
-  function ring(){if(mute||!ac)return;try{if(ac.state==="suspended")ac.resume();var t0=ac.currentTime+.03;for(var r=0;r<3;r++){[[784,0],[988,.16],[1175,.32],[988,.5],[1175,.68]].forEach(function(n){var t=t0+r*1.2+n[1],o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o.type="triangle";o2.type="sine";o.frequency.value=n[0];o2.frequency.value=n[0]*2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.34,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g);o2.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+.34);o2.stop(t+.34)})}}catch(e){}}
+  function ring(){if(mute||!ac)return;try{if(ac.state==="suspended")ac.resume();var t0=ac.currentTime+.03;[[659.25,0],[880,.22]].forEach(function(n){var t=t0+n[1],o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.8);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.85)})}catch(e){}}
   window.ivcRing=ring;
   /* ---------- alertes ---------- */
   function ui(){if(box)return;box=document.createElement("div");box.id="ivcc-alerts";box.setAttribute("aria-live","polite");document.body.appendChild(box);
     mb=document.createElement("button");mb.id="ivcc-mute";mb.type="button";document.body.appendChild(mb);paint();
-    mb.onclick=function(){mute=!mute;try{localStorage.setItem("ivc_alert_mute",mute?"1":"0")}catch(e){}paint();if(!mute){unlock();setTimeout(function(){ring()},80)}}}
-  function paint(){if(!mb)return;mb.textContent=mute?"🔕":"🔔";mb.title=mb.ariaLabel=mute?"Activer la sonnerie des notifications":"Couper la sonnerie des notifications"}
+    mb.onclick=toggleMute}
+  function paint(){var ic=mute?"🔕":"🔔",tt=mute?"Activer la sonnerie des notifications":"Couper la sonnerie des notifications";if(mb){mb.textContent=ic;mb.title=mb.ariaLabel=tt}[].forEach.call(document.querySelectorAll(".cd-bell,.dv-bell"),function(b){b.textContent=ic;b.title=tt;b.setAttribute("aria-label",tt)})}
+  function toggleMute(){mute=!mute;try{localStorage.setItem("ivc_alert_mute",mute?"1":"0")}catch(e){}paint();if(!mute){unlock();setTimeout(function(){ring()},80)}}
+  window.ivcIsMuted=function(){return mute};window.ivcToggleMute=toggleMute;
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".cd-bell,.dv-bell");if(b)toggleMute()});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.classList&&(e.target.classList.contains("cd-bell")||e.target.classList.contains("dv-bell"))){e.preventDefault();toggleMute()}});
   function setUi(on){ui();mb.classList.toggle("on",!!on)}
   function alertBox(o){ui();
     if(o.tag){var old=box.querySelector('[data-tag="'+o.tag+'"]');if(old)old.remove()}
@@ -5899,7 +5904,7 @@ window.ivcOrders={key:K,list:rd,
     el.querySelector(".x").onclick=function(){el.remove()};
     box.prepend(el);while(box.children.length>3)box.lastChild.remove();
     if(!o.sticky)setTimeout(function(){el.remove()},20000);
-    ring();try{if(navigator.vibrate)navigator.vibrate([300,120,300,120,300])}catch(e){}
+    if(!o.silent){ring();try{if(navigator.vibrate)navigator.vibrate([200])}catch(e){}}
     if(document.hidden){try{if("Notification" in window&&Notification.permission==="granted")new Notification(o.title,{body:o.text||""})}catch(e){}}
   }
   window.ivcAlert=alertBox;
@@ -5977,8 +5982,8 @@ window.ivcOrders={key:K,list:rd,
         ins.forEach(function(x){if(x.status==="completed"&&!seen("i_"+x.id)&&n<2){n++;announceInsp(x,null)}});
         var pend=[];ins.forEach(function(x){if(x.status==="completed"&&x.expert_id&&!RATED["inspection:"+x.id])pend.push({k:"inspection",x:x,l:x.establishment_name})});
         req.forEach(function(x){if(x.status==="completed"&&x.assigned_professional_id&&!RATED["request:"+x.id])pend.push({k:"request",x:x,l:x.subject})});
-        var p=pend[0];if(p&&!n&&!sessionStorage.getItem("ivcc_prompt_"+p.x.id)){try{sessionStorage.setItem("ivcc_prompt_"+p.x.id,"1")}catch(e){}
-          alertBox({icon:"⭐",title:"Votre avis compte",text:"Évaluez le service : "+(p.l||"intervention terminée"),actions:[{label:"Évaluer",fn:function(){openRate(p.k,p.x.id,p.l)}}],sticky:true,tag:"ev"+p.x.id})}
+        var p=pend[0];if(p&&!n&&!seen("ev_"+p.x.id)){mark("ev_"+p.x.id);
+          alertBox({icon:"⭐",title:"Votre avis compte",text:"Évaluez le service : "+(p.l||"intervention terminée"),actions:[{label:"Évaluer",fn:function(){openRate(p.k,p.x.id,p.l)}}],sticky:true,tag:"ev"+p.x.id,silent:true})}
       }else{
         ins.forEach(function(x){if(SI[x.id]!==undefined&&SI[x.id]!==x.status)announceInsp(x,SI[x.id]);});
         req.forEach(function(x){if(SR[x.id]!==undefined&&SR[x.id]!==x.status)announceReq(x,SR[x.id])});
