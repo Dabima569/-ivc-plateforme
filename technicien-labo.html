@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IVC – Espace technicien LIMS</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6f5;--card:#fff;--ink:#16261f;--mut:#566860;--line:#dde5e0;--g:#0a8f64;--mint:#e6f4ed}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;height:76px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:0 28px}
+.brand{display:flex;align-items:center;gap:12px;min-width:236px;font-weight:700;font-size:18px;line-height:1.3}.brand small{display:block;font-weight:400;font-size:13px;color:var(--mut);line-height:1.4}
+.bm{width:40px;height:40px;border-radius:10px;background:var(--g);color:#fff;display:grid;place-items:center}
+.ttl{line-height:1.35}.ttl b{display:block;font-size:17px;font-weight:600}.ttl span{font-size:13px;color:var(--g);font-weight:600}
+.sw{position:relative;flex:1;max-width:440px;margin-left:auto}.sw .i{position:absolute;left:14px;top:13px;color:var(--mut)}
+.sw input{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 16px 0 44px;font-size:15.5px}
+.ib{width:44px;height:44px;border:0;background:none;border-radius:10px;display:grid;place-items:center;position:relative}.ib:hover{background:var(--bg)}.ib b{position:absolute;top:3px;right:1px;background:#c81e4a;color:#fff;border-radius:10px;font-size:11px;min-width:18px;line-height:18px;text-align:center}
+.me{display:flex;align-items:center;gap:12px;line-height:1.35;font-size:14.5px;white-space:nowrap}.me small{display:block;color:var(--mut);font-size:13px}.av{width:42px;height:42px;border-radius:50%;background:var(--mint);color:var(--g);display:grid;place-items:center}
+.burger{display:none}.scrim{display:none}
+.layout{display:flex;min-height:calc(100vh - 76px)}
+aside{width:264px;flex:none;background:var(--card);border-right:1px solid var(--line);padding:12px 14px 24px}
+.ng{font-size:13px;color:var(--mut);padding:18px 12px 6px;font-weight:600}
+.nav{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:11px 12px;border-radius:8px;font-size:15.5px;margin:2px 0}.nav span{flex:1}.nav:hover{background:var(--bg)}.nav.active{background:var(--mint);color:var(--g);font-weight:600}
+.nb{background:#c81e4a;color:#fff;border-radius:10px;padding:0 8px;font-size:12px;line-height:20px}
+main{flex:1;min-width:0;padding:32px}
+.section{display:none}.section.show{display:block}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px}.pagehead h1{margin:0;font-size:28px;line-height:1.3;font-weight:600}.pagehead p{margin:6px 0 0;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;align-items:center;gap:14px}
+.ic{width:44px;height:44px;border-radius:10px;background:var(--mint);color:var(--g);display:grid;place-items:center;flex:none}.stat.w .ic{background:#fbefd6;color:#8a5200}
+.stat strong{display:block;font-size:30px;line-height:1.25;font-weight:600}.stat small{color:var(--mut);font-size:14px;line-height:1.35;display:block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:20px;min-width:0}.panel.nopad{padding:0;overflow:hidden}
+.panel h2{margin:0 0 16px;font-size:18px;line-height:1.4;font-weight:600}.mut{color:var(--mut)}
+.tabs{display:flex;align-items:center;gap:4px;padding:10px 16px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{border:0;background:none;padding:12px 14px;font-size:15px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}.tab.active{color:var(--g);border-bottom-color:var(--g);font-weight:600}
+.actions{margin-left:auto;display:flex;gap:8px;padding-bottom:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:600}.btn:hover{border-color:var(--g)}.btn.primary{background:var(--g);border-color:var(--g);color:#fff}.btn.sm{height:36px;padding:0 12px;font-size:14px}
+.sx{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px;white-space:nowrap}
+th{text-align:left;font-weight:600;font-size:13.5px;color:var(--mut);background:#f7f9f8;padding:12px 16px;border-bottom:1px solid var(--line)}
+td{padding:14px 16px;border-bottom:1px solid #edf1ef}tr:last-child td{border-bottom:0}.panel>.sx{margin:0 -22px -22px}
+.id{color:var(--g);font-weight:600;font-family:Consolas,"Courier New",monospace;font-size:14px;text-decoration:none}.id:hover{text-decoration:underline}.m{color:var(--mut)}
+input[type=checkbox]{width:18px;height:18px;accent-color:#0a8f64}
+.st{display:inline-flex;align-items:center;gap:8px;padding:3px 10px;border-radius:6px;font-size:13.5px;font-weight:600}.st:before{content:"";width:8px;height:8px;background:currentColor}
+.pr{background:#e6edfb;color:#1e3f9e}.pr:before{border-radius:50%}.at{background:#fbefd6;color:#7a4300}.at:before{transform:rotate(45deg)}.rd{background:#dff1ec;color:#0e5c4e}.rd:before{border-radius:2px}.va{background:#dcf1e3;color:#0a6b44}.va:before{clip-path:polygon(0 50%,35% 100%,100% 10%,85% 0,35% 65%,15% 35%);width:10px}.x{background:#fde4e4;color:#a4161a}.x:before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.tf{padding:12px 16px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1.2fr;gap:20px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.donutrow{display:flex;align-items:center;gap:32px;flex-wrap:wrap}
+.dn{width:168px;height:168px;border-radius:50%;display:grid;place-items:center;flex:none}.dn div{width:112px;height:112px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;color:var(--mut);line-height:1.3}.dn b{font-size:26px;color:var(--ink)}
+.leg{list-style:none;margin:0;padding:0;flex:1;min-width:200px}.leg li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid #edf1ef;font-size:15px}.leg li:last-child{border:0}.leg li span:before,.key span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:10px}
+.key{display:flex;gap:20px;font-size:14px;margin-bottom:8px;flex-wrap:wrap}.panel svg:not(.i){width:100%;height:auto;display:block}
+.bar{display:inline-block;vertical-align:middle;width:140px;height:8px;background:#e6ece9;border-radius:4px;margin-right:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g)}
+.tlist{list-style:none;margin:0;padding:0}.tlist li{display:flex;gap:20px;padding:14px 0;border-bottom:1px solid #edf1ef}.tlist li:last-child{border:0}.tlist time{width:56px;color:var(--mut);font-variant-numeric:tabular-nums}
+.modal{display:none;position:fixed;inset:0;background:#0b241a99;z-index:10;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}
+.dialog{background:var(--card);border-radius:12px;padding:28px;width:min(580px,100%);max-height:90vh;overflow:auto}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.dh h2{margin:0;font-size:22px;line-height:1.3}.dialog>p{margin:6px 0 22px;color:var(--mut)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:18px}.field label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}.field input,.field select{width:100%;height:46px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff}
+.df{display:flex;justify-content:flex-end;gap:10px;margin-top:26px}
+.toast{position:fixed;bottom:24px;right:24px;background:#0f3a2a;color:#fff;padding:14px 20px;border-radius:8px;display:none;z-index:20;max-width:calc(100% - 48px)}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}.two,.three{grid-template-columns:1fr}.ttl{display:none}}
+@media(max-width:800px){.top{height:auto;min-height:64px;padding:10px 14px;gap:10px}.brand{min-width:0}.brand small,.me span,.sw{display:none}.me{margin-left:auto}.layout{display:block}.burger{display:grid}aside{position:fixed;top:0;left:0;bottom:0;width:280px;max-width:84%;z-index:12;overflow-y:auto;transform:translateX(-100%);transition:transform .2s;padding:16px 14px 24px}aside.open{transform:none}.scrim.open{display:block;position:fixed;inset:0;background:#0b241a88;z-index:11}main{padding:20px 14px}.pagehead{flex-direction:column;align-items:flex-start}.pagehead h1{font-size:24px}.stats{grid-template-columns:1fr 1fr;gap:10px}.stat{padding:14px;flex-direction:column;align-items:flex-start}.fg{grid-template-columns:1fr}.actions{margin-left:0}}
+@media print{.top,aside,.actions,.tabs,.btn{display:none}.layout{display:block}}
+
+[hidden]{display:none!important}
+.overlay{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
+.lc{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:32px}
+.lc .brand{margin-bottom:22px}.lc h1{margin:0 0 8px;font-size:26px;line-height:1.3;font-weight:600}.lc>p{margin:0 0 22px;color:var(--mut)}
+.lc .field{margin-bottom:18px}.lc .field input,.lc .field select{width:100%}.li{height:46px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff;color:var(--ink)}.lrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}.lrow .field{min-width:0}.hint{display:block;margin:6px 0 0;color:var(--mut);font-size:13.5px}p.hint{margin:0 0 18px}.ltabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:22px}.ltabs button{height:44px;border:0;background:#fff;font-weight:600;font-size:15px}.ltabs button[aria-pressed=true]{background:var(--g);color:#fff}.lmsg.ok{color:#0a6b44}.lc .btn{width:100%;justify-content:center;height:48px}.lmsg{margin:14px 0 0;color:#a4161a;font-size:14.5px;min-height:1.4em}
+.note{background:#fbefd6;color:#6b3d00;border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:14.5px}
+.empty{padding:36px 22px;text-align:center;color:var(--mut)}
+.field{margin-bottom:18px}.field label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}.field select{width:100%;height:46px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff;font-size:15.5px}
+.small{font-size:14px;margin:0 0 18px}.steps{list-style:none;margin:0 0 18px;padding:0}.steps li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #edf1ef;color:var(--mut)}.steps li:last-child{border:0}.steps li:before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid #b5c4bc;flex:none}.steps li.on{color:var(--ink);font-weight:600}.steps li.on:before{border-color:var(--g);background:#e6f4ed}.steps li.done{color:var(--ink)}.steps li.done:before{background:var(--g);border-color:var(--g)}
+.pbar{height:8px;background:#e6ece9;border-radius:4px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--g);transition:width .5s}
+.sim{align-items:start}.inner{margin:0 -22px}.conc{margin:18px 0 0;font-weight:600}.df.left{justify-content:flex-start}
+.dl{margin:0;display:grid;grid-template-columns:200px 1fr;gap:10px 16px}.dl dt{color:var(--mut)}.dl dd{margin:0;font-weight:500}
+pre.res{white-space:pre-wrap;font:14px/1.6 Consolas,monospace;background:var(--bg);border-radius:8px;padding:14px;margin:12px 0 0}
+.dkv{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:15px}.dkv span:nth-child(odd){color:var(--mut)}
+/* Responsive, mêmes seuils que le portail admin */
+html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}
+input,select,textarea{font-size:16px}
+.toast{left:50%;right:auto;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));text-align:center}
+@media(max-width:1180px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.three{grid-template-columns:1fr}.ttl{display:none}}
+@media(max-width:860px){.sw{display:none}.me span{display:none}.pagehead h1{font-size:25px}.actions{width:100%;margin-left:0;padding:8px 0}.tabs{overflow-x:auto;flex-wrap:nowrap;padding:8px 8px 0}.tab{white-space:nowrap}.dl{grid-template-columns:1fr;gap:4px}.dkv{grid-template-columns:1fr}.inner{margin:0 -16px}.panel{padding:16px}.panel>.sx{margin:0 -16px -16px}}
+@media(max-width:520px){.stats{gap:10px}.stat{padding:12px;flex-direction:row;align-items:center}.stat strong{font-size:24px}.stat .ic{display:none}.stat small{font-size:13px}.top{padding:8px 10px}main{padding:16px 12px}.lc{padding:22px}.dialog{padding:20px}.df{flex-wrap:wrap}.df .btn{flex:1}.donutrow{justify-content:center}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id='i-paw' viewBox='0 0 24 24'><circle cx='7' cy='10' r='1.8'/><circle cx='12' cy='7' r='1.8'/><circle cx='17' cy='10' r='1.8'/><path d='M8 17c0-2.5 2-4 4-4s4 1.5 4 4c0 1.7-1.5 2.5-4 2.5S8 18.7 8 17z'/></symbol><symbol id='i-menu' viewBox='0 0 24 24'><path d='M4 6h16M4 12h16M4 18h16'/></symbol><symbol id='i-home' viewBox='0 0 24 24'><path d='M4 11l8-7 8 7v9h-5v-6H9v6H4z'/></symbol><symbol id='i-inbox' viewBox='0 0 24 24'><path d='M4 13l2-8h12l2 8v6H4zM4 13h5l1 2h4l1-2h5'/></symbol><symbol id='i-tube' viewBox='0 0 24 24'><path d='M9 3h6M10 3v12a2 2 0 0 0 4 0V3M10 9h4'/></symbol><symbol id='i-act' viewBox='0 0 24 24'><path d='M3 12h4l3-7 4 14 3-7h4'/></symbol><symbol id='i-chart' viewBox='0 0 24 24'><path d='M5 20V10M12 20V4M19 20v-7'/></symbol><symbol id='i-check' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9'/><path d='m8 12 3 3 5-6'/></symbol><symbol id='i-clock' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></symbol><symbol id='i-print' viewBox='0 0 24 24'><path d='M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z'/></symbol><symbol id='i-box' viewBox='0 0 24 24'><path d='M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10'/></symbol><symbol id='i-cpu' viewBox='0 0 24 24'><rect x='6' y='6' width='12' height='12' rx='1'/><path d='M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4'/></symbol><symbol id='i-gear' viewBox='0 0 24 24'><circle cx='12' cy='12' r='3'/><path d='M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'/></symbol><symbol id='i-search' viewBox='0 0 24 24'><circle cx='11' cy='11' r='7'/><path d='m20 20-4-4'/></symbol><symbol id='i-bell' viewBox='0 0 24 24'><path d='M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4'/></symbol><symbol id='i-help' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9'/><path d='M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01'/></symbol><symbol id='i-user' viewBox='0 0 24 24'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></symbol><symbol id='i-plus' viewBox='0 0 24 24'><path d='M12 5v14M5 12h14'/></symbol><symbol id='i-up' viewBox='0 0 24 24'><path d='M12 16V4M7 9l5-5 5 5M4 20h16'/></symbol><symbol id='i-down' viewBox='0 0 24 24'><path d='M12 4v12M7 11l5 5 5-5M4 20h16'/></symbol><symbol id='i-list' viewBox='0 0 24 24'><rect x='5' y='4' width='14' height='17' rx='2'/><path d='M9 4h6v3H9zM9 12h6M9 16h4'/></symbol><symbol id='i-doc' viewBox='0 0 24 24'><path d='M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6'/></symbol><symbol id='i-x' viewBox='0 0 24 24'><path d='M6 6l12 12M18 6 6 18'/></symbol><symbol id='i-play' viewBox='0 0 24 24'><path d='M7 4l13 8-13 8z'/></symbol><symbol id='i-logout' viewBox='0 0 24 24'><path d='M9 4H5v16h4M16 8l4 4-4 4M20 12H9'/></symbol><symbol id='i-refresh' viewBox='0 0 24 24'><path d='M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5'/></symbol></svg>
+<div class="overlay" id="login"><form class="lc" id="lform" aria-labelledby="lt" novalidate>
+<div class="brand"><div class="bm"><svg class='i' aria-hidden='true'><use href='#i-paw'/></svg></div><div>IVC<small>Ivoire Vet Consulting</small></div></div>
+<div class="ltabs" role="group" aria-label="Mode"><button type="button" id="tabIn" aria-pressed="true">Se connecter</button><button type="button" id="tabUp" aria-pressed="false">Créer un compte</button></div>
+<h1 id="lt">Connexion au portail LIMS</h1><p id="lsub">Espace technicien du laboratoire. Utilisez le compte IVC auquel l’administration affecte les analyses.</p>
+<div class="lrow" data-only="signup" hidden><div class="field"><label for="lfirst">Prénom</label><input class="li" id="lfirst" autocomplete="given-name"></div><div class="field"><label for="llast">Nom</label><input class="li" id="llast" autocomplete="family-name"></div></div>
+<div class="field"><label for="lmail">Adresse e-mail</label><input class="li" id="lmail" type="email" autocomplete="username" required></div>
+<div class="field"><label for="lpass">Mot de passe</label><input class="li" id="lpass" type="password" autocomplete="current-password" required><small class="hint" data-only="signup" hidden>8 caractères minimum.</small></div>
+<div class="field" data-only="signup" hidden><label for="lcountry">Pays</label><select class="li" id="lcountry"><option value="CI" selected>Côte d’Ivoire</option><option value="BJ">Bénin</option><option value="BF">Burkina Faso</option><option value="CM">Cameroun</option><option value="GH">Ghana</option><option value="GN">Guinée</option><option value="ML">Mali</option><option value="NE">Niger</option><option value="SN">Sénégal</option><option value="TG">Togo</option><option value="FR">France</option><option value="CA">Canada</option><option value="XX">Autre pays</option></select></div>
+<div class="field" data-only="signup" hidden><label for="llic">Numéro de licence ou d’agrément professionnel</label><input class="li" id="llic" autocomplete="off"></div>
+<div class="field" data-only="signup" hidden><label for="lorg">Laboratoire ou structure (facultatif)</label><input class="li" id="lorg" autocomplete="organization"></div>
+<p class="hint" data-only="signup" hidden>Le compte est activé par l’administration IVC après vérification de la licence ou de l’agrément.</p>
+<button class="btn primary" id="lgo" type="submit">Se connecter</button><p class="lmsg" id="lmsg" role="alert"></p></form></div>
+<header class="top">
+<button class="ib burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="side"><svg class='i' aria-hidden='true'><use href='#i-menu'/></svg></button>
+<div class="brand"><div class="bm"><svg class='i' aria-hidden='true'><use href='#i-paw'/></svg></div><div>IVC<small>Ivoire Vet Consulting</small></div></div>
+<div class="ttl"><b>LIMS – Laboratoire vétérinaire</b><span>Espace technicien</span></div>
+<div class="sw"><svg class='i' aria-hidden='true'><use href='#i-search'/></svg><input id="q" placeholder="Rechercher un dossier, un client" aria-label="Recherche"></div>
+<div class="me"><span class="av"><svg class='i' aria-hidden='true'><use href='#i-user'/></svg></span><span id="meName">…</span></div>
+<button class="ib" id="logout" aria-label="Se déconnecter"><svg class='i' aria-hidden='true'><use href='#i-logout'/></svg></button>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout"><aside id="side"><nav aria-label="Menu du laboratoire"><div class='ng'>Travail</div><button class='nav active' data-page='dashboard'><svg class='i' aria-hidden='true'><use href='#i-home'/></svg><span>Tableau de bord</span></button><button class='nav' data-page='requests'><svg class='i' aria-hidden='true'><use href='#i-inbox'/></svg><span>Demandes d’analyses</span><b class=nb id=nbReq hidden>0</b></button><button class='nav' data-page='samples'><svg class='i' aria-hidden='true'><use href='#i-tube'/></svg><span>Échantillons</span></button><button class='nav' data-page='tests'><svg class='i' aria-hidden='true'><use href='#i-act'/></svg><span>Analyses en cours</span></button><button class='nav' data-page='sim'><svg class='i' aria-hidden='true'><use href='#i-play'/></svg><span>Simulation d’analyse</span></button><button class='nav' data-page='results'><svg class='i' aria-hidden='true'><use href='#i-chart'/></svg><span>Résultats</span></button><button class='nav' data-page='validation'><svg class='i' aria-hidden='true'><use href='#i-check'/></svg><span>Validation</span></button><div class='ng'>Suivi</div><button class='nav' data-page='history'><svg class='i' aria-hidden='true'><use href='#i-clock'/></svg><span>Historiques</span></button><button class='nav' data-page='reports'><svg class='i' aria-hidden='true'><use href='#i-print'/></svg><span>Rapports / Impression</span></button><div class='ng'>Ressources</div><button class='nav' data-page='stock'><svg class='i' aria-hidden='true'><use href='#i-box'/></svg><span>Stocks et réactifs</span></button><button class='nav' data-page='equipment'><svg class='i' aria-hidden='true'><use href='#i-cpu'/></svg><span>Équipements (automates)</span></button><div class='ng'>Système</div><button class='nav' data-page='settings'><svg class='i' aria-hidden='true'><use href='#i-gear'/></svg><span>Paramètres</span></button></nav></aside><main><section id='dashboard' class='section show'><div class='pagehead'><div><h1>Tableau de bord du laboratoire</h1><p><span id='period'>Données de la base IVC</span></p></div></div><div class='note' id='roleNote' hidden></div><div class='stats'>
+<div class='stat'><div class='ic'><svg class='i' aria-hidden='true'><use href='#i-list'/></svg></div><div><strong id='s1'>–</strong><small>Demandes reçues</small></div></div>
+<div class='stat'><div class='ic'><svg class='i' aria-hidden='true'><use href='#i-tube'/></svg></div><div><strong id='s2'>–</strong><small>Échantillons enregistrés</small></div></div>
+<div class='stat w'><div class='ic'><svg class='i' aria-hidden='true'><use href='#i-act'/></svg></div><div><strong id='s3'>–</strong><small>Analyses en cours</small></div></div>
+<div class='stat'><div class='ic'><svg class='i' aria-hidden='true'><use href='#i-doc'/></svg></div><div><strong id='s4'>–</strong><small>Résultats soumis</small></div></div>
+<div class='stat'><div class='ic'><svg class='i' aria-hidden='true'><use href='#i-check'/></svg></div><div><strong id='s5'>–</strong><small>Résultats validés</small></div></div></div>
+<div class='panel nopad'><div class='tabs'><button class='tab active'>Suivi des analyses</button><button class='tab' data-go='samples'>Échantillons</button><button class='tab' data-go='results'>Résultats récents</button><button class='tab' data-go='requests'>Demandes en attente</button><div class='actions'><button class='btn primary' data-go='sim'><svg class='i' aria-hidden='true'><use href='#i-play'/></svg>Nouvelle simulation</button><button class='btn' id='refresh'><svg class='i' aria-hidden='true'><use href='#i-refresh'/></svg>Actualiser</button><button class='btn' data-print><svg class='i' aria-hidden='true'><use href='#i-down'/></svg>Exporter</button></div></div>
+<div class='sx'><table><thead><tr><th>Dossier</th><th>Date</th><th>Animal / espèce</th><th>Client</th><th>Analyse</th><th>Statut</th></tr></thead><tbody id='tbDash'></tbody></table></div><div class='empty' id='tbDashE' hidden>Aucun dossier ne vous est affecté pour le moment. L’administration IVC affecte les analyses depuis son portail.</div></div>
+<div class='two'><div class='panel'><h2>Répartition des analyses</h2><div id='donutBox'></div></div><div class='panel'><h2>Évolution des analyses</h2><div class='key'><span style='--c:#0a8f64'>Dossiers reçus</span><span style='--c:#7fb6f0'>Dossiers validés</span></div><div id='chartBox'></div></div></div></section><section id='requests' class='section'><div class='pagehead'><div><h1>Demandes d’analyses</h1><p>Dossiers affectés à traiter</p></div></div><div class='panel nopad'><div class='sx'><table><thead><tr><th>Dossier</th><th>Date</th><th>Animal / espèce</th><th>Client</th><th>Analyse</th><th>Statut</th><th>Action</th></tr></thead><tbody id='tbReq'></tbody></table></div><div class='empty' id='tbReqE' hidden>Aucun dossier à afficher.</div></div></section><section id='samples' class='section'><div class='pagehead'><div><h1>Échantillons</h1><p>Informations d’échantillon des dossiers</p></div></div><div class='panel nopad'><div class='sx'><table><thead><tr><th>Dossier</th><th>Identifiant échantillon</th><th>Type</th><th>Réception</th><th>Statut</th></tr></thead><tbody id='tbSmp'></tbody></table></div><div class='empty' id='tbSmpE' hidden>Aucun dossier à afficher.</div></div></section><section id='tests' class='section'><div class='pagehead'><div><h1>Analyses en cours</h1><p>Dossiers en traitement, sans résultat en attente de validation</p></div></div><div class='panel nopad'><div class='sx'><table><thead><tr><th>Dossier</th><th>Date</th><th>Animal / espèce</th><th>Client</th><th>Analyse</th><th>Statut</th><th>Action</th></tr></thead><tbody id='tbTest'></tbody></table></div><div class='empty' id='tbTestE' hidden>Aucun dossier à afficher.</div></div></section><section id='sim' class='section'><div class='pagehead'><div><h1>Simulation d’analyse</h1><p>Déroulez une analyse simulée, puis soumettez le résultat à l’administration</p></div></div><div class='two sim'><div class='panel'><h2>Paramètres</h2>
+<div class='field'><label for='simCase'>Dossier</label><select id='simCase'></select></div>
+<div class='field'><label for='simDisc'>Discipline</label><select id='simDisc'></select></div>
+<div class='field'><label for='simTech'>Technique</label><select id='simTech'></select></div>
+<p class='mut small' id='simHint'></p><button class='btn primary' id='runSim'><svg class='i' aria-hidden='true'><use href='#i-play'/></svg>Lancer la simulation</button></div>
+<div class='panel'><h2>Déroulement</h2><ol class='steps' id='simSteps'></ol><div class='pbar'><i id='simBar'></i></div></div></div>
+<div class='panel' id='simOut' hidden><h2>Résultat simulé</h2><div class='sx inner'><table><thead><tr><th>Paramètre</th><th>Valeur</th><th>Référence</th><th>Indicateur</th></tr></thead><tbody id='simRows'></tbody></table></div><p id='simConc' class='conc'></p>
+<div class='df left'><button class='btn primary' id='submitSim'>Soumettre à l’administration</button><button class='btn' id='again'>Recommencer</button></div></div></section><section id='results' class='section'><div class='pagehead'><div><h1>Résultats d’analyses</h1><p>Résultats que vous avez soumis</p></div></div><div class='panel nopad'><div class='sx'><table><thead><tr><th>Dossier</th><th>Soumis le</th><th>Analyse</th><th>Statut</th><th>Action</th></tr></thead><tbody id='tbRes'></tbody></table></div><div class='empty' id='tbResE' hidden>Aucun résultat soumis pour le moment.</div></div></section><section id='validation' class='section'><div class='pagehead'><div><h1>Validation des résultats</h1><p>La validation est faite par l’administration IVC</p></div></div><div class='panel nopad'><div class='sx'><table><thead><tr><th>Dossier</th><th>Soumis le</th><th>Analyse</th><th>Statut</th><th>Note de l’administration</th></tr></thead><tbody id='tbVal'></tbody></table></div><div class='empty' id='tbValE' hidden>Aucun résultat en attente de validation.</div></div></section><section id='history' class='section'><div class='pagehead'><div><h1>Historiques</h1><p>Dernières activités sur vos dossiers</p></div></div><div class='panel'><ul class='tlist' id='histList'></ul><div class='empty' id='histE' hidden>Aucune activité pour le moment.</div></div></section><section id='reports' class='section'><div class='pagehead'><div><h1>Rapports / Impression</h1><p>Comptes rendus</p></div></div><div class='panel'><h2>Impression</h2><p class='mut'>Imprime la page affichée.</p><button class='btn primary' data-print><svg class='i' aria-hidden='true'><use href='#i-print'/></svg>Imprimer</button></div></section><section id='stock' class='section'><div class='pagehead'><div><h1>Stocks et réactifs</h1><p>Ce module n’est pas encore relié à la base de données</p></div></div><div class='panel'><div class='empty'>Aucune donnée à afficher pour le moment.</div></div></section><section id='equipment' class='section'><div class='pagehead'><div><h1>Équipements (automates)</h1><p>Ce module n’est pas encore relié à la base de données</p></div></div><div class='panel'><div class='empty'>Aucune donnée à afficher pour le moment.</div></div></section><section id='settings' class='section'><div class='pagehead'><div><h1>Paramètres</h1><p>Compte et connexion</p></div></div><div class='panel'><h2>Profil</h2><dl class='dl' id='profBox'></dl></div></section></main></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="dialog"><div class="dh"><h2 id="mt"></h2><button class="ib" aria-label="Fermer" data-close><svg class='i' aria-hidden='true'><use href='#i-x'/></svg></button></div><div id="mbody" style="margin-top:16px"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CFG={url:'https://eykvnhbkhcelzwbowxqz.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5a3ZuaGJraGNlbHp3Ym93eHF6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyMjkxNTIsImV4cCI6MjEwOTgwNTE1Mn0.8qQcG6LrpGlPZ4EprEl7rW7HG3x4NALt-5sb5JAOrWE'};
+const DISC={bacteriologie:'Bactériologie',immunologie:'Immunologie',biologie_moleculaire:'Biologie moléculaire',parasitologie:'Parasitologie'};
+let db=null,me=null,prof=null,A=[],R={},CAT=[],sim=null,canSubmit=false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=x=>x?new Date(x).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const sid=a=>'IVC-'+String(a.id).slice(0,8).toUpperCase();
+const det=a=>a.details||{};
+const kind=a=>det(a).requested_analysis||det(a).analysis_type||DISC[a.discipline]||'Analyse';
+const who=a=>det(a).client||'—';
+const animal=a=>det(a).species||det(a).case_reference||'—';
+const mine=a=>a.status==='in_progress'&&(!R[a.id]||R[a.id].status==='rejected');
+function chip(a){const r=R[a.id];if(r){if(r.status==='validated')return['va','Validé'];if(r.status==='rejected')return['x','Rejeté'];return['rd','Résultat soumis']}
+ return({pending:['at','En attente'],in_progress:['pr','En cours'],completed:['va','Validé'],cancelled:['x','Annulé']})[a.status]||['at',a.status]}
+const st=(c,t)=>'<span class="st '+c+'">'+esc(t)+'</span>';
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>t.style.display='none',3600)}
+function menu(o){$('#side').classList.toggle('open',o);$('#scrim').classList.toggle('open',o);$('#burger').setAttribute('aria-expanded',o)}
+function show(id){menu(false);$$('.section').forEach(s=>s.classList.toggle('show',s.id===id));$$('.nav').forEach(n=>{n.classList.toggle('active',n.dataset.page===id);n.dataset.page===id?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current')});window.scrollTo({top:0})}
+function openM(t,h){$('#mt').textContent=t;$('#mbody').innerHTML=h;$('#modal').classList.add('open')}function closeM(){$('#modal').classList.remove('open')}
+function fill(id,rows,fn){const b=$('#'+id);b.innerHTML=rows.map(fn).join('');const e=$('#'+id+'E');if(e)e.hidden=rows.length>0;b.closest('.sx').hidden=rows.length===0}
+const idLink=a=>'<a href="#" class="id" data-id="'+a.id+'">'+sid(a)+'</a>';
+const base=a=>'<td>'+idLink(a)+'</td><td class="m">'+fmt(a.created_at)+'</td><td>'+esc(animal(a))+'</td><td>'+esc(who(a))+'</td><td>'+esc(kind(a))+'</td><td>'+st(...chip(a))+'</td>';
+const act=a=>'<td>'+(canSubmit?'<button class="btn sm" data-sim="'+a.id+'">Lancer la simulation</button>':'<span class="mut">Lecture seule</span>')+'</td>';
+let AP=[];
+function render(){
+ AP=A;const todo=A.filter(mine),res=Object.values(R);
+ $('#s1').textContent=A.length;$('#s2').textContent=A.filter(a=>a.sample_identifier||det(a).sample_identifier).length;$('#s3').textContent=todo.length;
+ $('#s4').textContent=res.filter(r=>r.status==='submitted'||r.status==='validated').length;$('#s5').textContent=A.filter(a=>a.status==='completed').length;
+ const nb=$('#nbReq');nb.textContent=todo.length;nb.hidden=!todo.length;
+ fill('tbDash',A,a=>'<tr>'+base(a)+'</tr>');
+ fill('tbReq',A.filter(a=>a.status==='pending'||mine(a)),a=>'<tr>'+base(a)+act(a)+'</tr>');
+ fill('tbSmp',A.filter(a=>a.sample_identifier||det(a).sample_identifier||a.sample_type||det(a).sample_type),a=>'<tr><td>'+idLink(a)+'</td><td>'+esc(a.sample_identifier||det(a).sample_identifier||'—')+'</td><td>'+esc(a.sample_type||det(a).sample_type||'—')+'</td><td class="m">'+fmt(a.sample_received_at||a.created_at)+'</td><td>'+st(...chip(a))+'</td></tr>');
+ fill('tbTest',todo,a=>'<tr>'+base(a)+act(a)+'</tr>');
+ const rs=A.filter(a=>R[a.id]);
+ fill('tbRes',rs,a=>'<tr><td>'+idLink(a)+'</td><td class="m">'+fmt(R[a.id].submitted_at)+'</td><td>'+esc(kind(a))+'</td><td>'+st(...chip(a))+'</td><td><button class="btn sm" data-id="'+a.id+'">Voir le résultat</button></td></tr>');
+ fill('tbVal',rs,a=>'<tr><td>'+idLink(a)+'</td><td class="m">'+fmt(R[a.id].submitted_at)+'</td><td>'+esc(kind(a))+'</td><td>'+st(...chip(a))+'</td><td>'+esc(R[a.id].reviewer_note||(R[a.id].status==='submitted'?'En attente de validation':'—'))+'</td></tr>');
+ const ev=[];A.forEach(a=>ev.push([a.created_at,'Dossier '+sid(a)+' reçu']));
+ res.forEach(r=>{const a=A.find(x=>x.id===r.analysis_id);if(!a)return;ev.push([r.submitted_at,'Résultat soumis pour '+sid(a)]);if(r.validated_at)ev.push([r.validated_at,'Résultat '+(r.status==='validated'?'validé':'rejeté')+' pour '+sid(a)])});
+ ev.sort((x,y)=>new Date(y[0])-new Date(x[0]));
+ $('#histList').innerHTML=ev.slice(0,30).map(e=>'<li><time>'+new Date(e[0]).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'</time><span>'+esc(e[1])+' · '+new Date(e[0]).toLocaleDateString('fr-FR')+'</span></li>').join('');$('#histE').hidden=ev.length>0;
+ donut();chart();simInit();
+}
+function donut(){const g={};AP.forEach(a=>{const k=kind(a);g[k]=(g[k]||0)+1});let e=Object.entries(g).sort((a,b)=>b[1]-a[1]);if(e.length>5){const o=e.slice(5).reduce((s,x)=>s+x[1],0);e=e.slice(0,5);e.push(['Autres',o])}
+ const T=AP.length,cols=['#0a8f64','#2f80d0','#e59a2a','#6a63c9','#2aa7b3','#8a9a92'];
+ if(!T){$('#donutBox').innerHTML='<p class="mut">Aucune donnée pour le moment.</p>';return}
+ let acc=0;const parts=e.map((x,i)=>{const p=x[1]/T*100,s=cols[i]+' '+acc+'% '+(acc+p)+'%';acc+=p;return s});
+ $('#donutBox').innerHTML='<div class="donutrow"><div class="dn" style="background:conic-gradient('+parts.join(',')+')"><div><b>'+T+'</b>analyses</div></div><ul class="leg">'+e.map((x,i)=>'<li style="--c:'+cols[i]+'"><span>'+esc(x[0])+'</span><b>'+Math.round(x[1]/T*100)+' %</b></li>').join('')+'</ul></div>'}
+function chart(){const days=[];for(let i=5;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push(d)}
+ const same=(x,d)=>{const y=new Date(x);return y.getFullYear()===d.getFullYear()&&y.getMonth()===d.getMonth()&&y.getDate()===d.getDate()};
+ const rec=days.map(d=>A.filter(a=>same(a.created_at,d)).length),val=days.map(d=>A.filter(a=>a.status==='completed'&&same(a.updated_at,d)).length);
+ const m=Math.max(8,Math.ceil(Math.max(...rec,...val)/4)*4),k=160/m;let s='<svg viewBox="0 0 600 250" role="img" aria-label="Dossiers reçus et validés sur les 6 derniers jours">';
+ for(let i=0;i<=4;i++){const y=200-i*40;s+='<line x1="36" x2="590" y1="'+y+'" y2="'+y+'" stroke="#dde5e0"/><text x="28" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="#566860">'+(i*m/4)+'</text>'}
+ days.forEach((d,i)=>{const c=80+i*90;s+='<rect x="'+(c-26)+'" y="'+(200-rec[i]*k)+'" width="24" height="'+rec[i]*k+'" rx="2" fill="#0a8f64"/><rect x="'+(c+2)+'" y="'+(200-val[i]*k)+'" width="24" height="'+val[i]*k+'" rx="2" fill="#7fb6f0"/><text x="'+c+'" y="222" text-anchor="middle" font-size="12" fill="#566860">'+d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'})+'</text>'});
+ $('#chartBox').innerHTML=s+'</svg>'}
+async function load(){try{
+ const [p,a,r,c]=await Promise.all([db.from('profiles').select('full_name,role,requested_role,is_verified,is_suspended').eq('id',me.id).maybeSingle(),db.from('analyses').select('*').order('created_at',{ascending:false}).limit(200),db.from('analysis_results').select('id,analysis_id,status,result_text,reviewer_note,submitted_at,validated_at'),db.from('lims_catalog').select('discipline,technique,label').eq('is_active',true)]);
+ if(a.error)throw a.error;if(r.error)throw r.error;
+ prof=p.data||{};A=a.data||[];R={};(r.data||[]).forEach(x=>R[x.analysis_id]=x);CAT=c.data||[];
+ canSubmit=(prof.role==='technicien_labo'||prof.role==='veterinaire')&&prof.is_verified===true&&prof.is_suspended!==true;
+ $('#meName').textContent=prof.full_name||me.email;
+ const n=$('#roleNote');n.hidden=canSubmit;n.textContent=prof.role==='admin'?'Compte administrateur : consultation uniquement. La soumission de résultats est réservée au technicien de laboratoire agréé affecté au dossier.':((prof.role==='technicien_labo'||prof.role==='veterinaire')&&!prof.is_verified)||(prof.requested_role==='technicien_labo'&&prof.role!=='technicien_labo')?'Votre compte est en attente de validation par l’administration IVC. Les dossiers vous seront affectés après vérification.':'Ce compte n’est pas un compte de technicien de laboratoire. Il ne peut pas soumettre de résultats.';
+ $('#profBox').innerHTML='<dt>Nom</dt><dd>'+esc(prof.full_name||'—')+'</dd><dt>E-mail</dt><dd>'+esc(me.email)+'</dd><dt>Rôle</dt><dd>'+esc(({technicien_labo:'Technicien de laboratoire',veterinaire:'Vétérinaire',admin:'Administrateur'})[(prof.role==='client'&&prof.requested_role==='technicien_labo')?'technicien_labo':prof.role]||prof.role||'—')+'</dd><dt>Statut</dt><dd>'+(prof.is_suspended?'Suspendu':(prof.role==='admin'||((prof.role==='technicien_labo'||prof.role==='veterinaire')&&prof.is_verified))?'Actif':'En attente de validation')+'</dd><dt>Base de données</dt><dd>Connectée</dd>';
+ const pend=prof.is_suspended!==true&&prof.role!=='admin'&&!canSubmit;if(window._wasPend&&canSubmit)toast('Votre compte a été validé : il est maintenant actif.');window._wasPend=pend;clearInterval(window._pendT);window._pendT=null;if(pend)window._pendT=setInterval(()=>{if(me)load()},15000);
+ render()}catch(e){toast('Chargement impossible : '+(e.message||e))}}
+$('#refresh').onclick=async()=>{await load();toast('Données actualisées.')};
+/* Simulation */
+function simInit(){const el=$('#simCase'),keep=el.value;const list=A.filter(mine);
+ el.innerHTML=list.map(a=>'<option value="'+a.id+'">'+esc(sid(a)+' · '+kind(a)+' · '+who(a))+'</option>').join('')+'<option value="">Dossier fictif (aucun enregistrement)</option>';
+ if(keep&&[...el.options].some(o=>o.value===keep))el.value=keep;
+ const ds=[...new Set(CAT.map(c=>c.discipline))];const dl=ds.length?ds:Object.keys(DISC);const cur=$('#simDisc').value;
+ $('#simDisc').innerHTML=dl.map(d=>'<option value="'+d+'">'+(DISC[d]||d)+'</option>').join('');if(cur&&dl.includes(cur))$('#simDisc').value=cur;simCase()}
+function simCase(){const a=A.find(x=>x.id===$('#simCase').value);const d=$('#simDisc');
+ if(a&&a.discipline){d.value=a.discipline;d.disabled=true}else d.disabled=false;simTech(a&&a.technique);
+ $('#simHint').textContent=!a?'Dossier fictif : la simulation se déroule sans écrire dans la base.':!canSubmit?'Votre compte ne permet pas de soumettre ce résultat.':a.discipline?'Dossier déjà classé par l’administration.':'La discipline et la technique choisies classent le dossier à l’envoi.'}
+function simTech(v){const l=CAT.filter(c=>c.discipline===$('#simDisc').value),t=$('#simTech');t.innerHTML=l.length?l.map(c=>'<option value="'+esc(c.technique)+'">'+esc(c.label)+'</option>').join(''):'<option value="">Technique standard</option>';if(v)t.value=v;t.disabled=!!v}
+$('#simCase').onchange=simCase;$('#simDisc').onchange=()=>simTech();
+const pick=l=>l[Math.floor(Math.random()*l.length)],rn=(a,b,d=0)=>+(a+Math.random()*(b-a)).toFixed(d);
+function gen(d){const bad=Math.random()<.35;
+ if(d==='bacteriologie'){const g=pick(['Escherichia coli','Salmonella spp.','Staphylococcus aureus']);return[['Culture',bad?'Positive':'Négative','Négative',bad],['Germe identifié',bad?g:'Aucun','Aucun',bad],['Charge bactérienne',bad?rn(1,900,0)*1000+' UFC/mL':'< 10 UFC/mL','< 100 UFC/mL',bad]]}
+ if(d==='immunologie'){const t=bad?rn(25,90,1):rn(2,15,1);return[['Titre en anticorps',t+' U/mL','< 20 U/mL',bad],['Interprétation',bad?'Positif':'Négatif','Négatif',bad]]}
+ if(d==='biologie_moleculaire'){const c=bad?rn(18,33,1):0;return[['Cible détectée',bad?'Oui':'Non','Non',bad],['Valeur Ct',bad?c:'Non applicable','Ct < 35 si détecté',bad],['Contrôle interne','Valide','Valide',false]]}
+ const o=bad?rn(250,900,0):rn(0,120,0);return[['Œufs par gramme (OPG)',o,'< 200',bad],['Parasites identifiés',bad?pick(['Strongles digestifs','Coccidies','Strongyloïdes']):'Aucun','Aucun',bad]]}
+async function runSim(){if(sim&&sim.running)return;const a=A.find(x=>x.id===$('#simCase').value)||null;
+ sim={a,disc:$('#simDisc').value,tech:$('#simTech').value,running:true,rows:[]};$('#simOut').hidden=true;
+ const S=['Réception et contrôle de l’échantillon','Préparation de l’échantillon','Passage sur l’automate (simulé)','Lecture des mesures','Contrôle qualité'];
+ $('#simSteps').innerHTML=S.map(x=>'<li>'+x+'</li>').join('');const li=$$('#simSteps li');$('#simBar').style.width='0';$('#runSim').disabled=true;
+ for(let i=0;i<S.length;i++){li[i].className='on';await wait(800);li[i].className='done';$('#simBar').style.width=((i+1)/S.length*100)+'%'}
+ sim.rows=gen(sim.disc);sim.running=false;$('#runSim').disabled=false;
+ $('#simRows').innerHTML=sim.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="m">'+esc(r[2])+'</td><td>'+(r[3]?st('x','Hors norme'):st('va','Normal'))+'</td></tr>').join('');
+ const any=sim.rows.some(r=>r[3]);sim.conc=any?'Résultat anormal : à interpréter par le vétérinaire.':'Aucune anomalie détectée.';$('#simConc').textContent=sim.conc;
+ sim.text='[SIMULATION] Résultat généré par le portail technicien, données fictives.\nDiscipline : '+(DISC[sim.disc]||sim.disc)+(sim.tech?'\nTechnique : '+sim.tech:'')+'\n'+sim.rows.map(r=>r[0]+' : '+r[1]+' (référence '+r[2]+')'+(r[3]?' [hors norme]':'')).join('\n')+'\nConclusion : '+sim.conc;
+ const b=$('#submitSim');b.disabled=!(sim.a&&canSubmit);b.title=b.disabled?'Disponible pour un dossier réel affecté à votre compte':'';$('#simOut').hidden=false;$('#simOut').scrollIntoView({behavior:'smooth'})}
+$('#runSim').onclick=runSim;$('#again').onclick=()=>{$('#simOut').hidden=true;$('#simSteps').innerHTML='';$('#simBar').style.width='0';window.scrollTo({top:0,behavior:'smooth'})};
+$('#submitSim').onclick=async()=>{if(!sim||!sim.a||!canSubmit)return;const b=$('#submitSim');b.disabled=true;
+ try{if(!sim.a.discipline&&sim.tech){const m=await db.rpc('ivc_set_analysis_method',{p_analysis_id:sim.a.id,p_discipline:sim.disc,p_technique:sim.tech});if(m.error)throw m.error}
+ const r=await db.rpc('ivc_submit_analysis_result',{p_analysis_id:sim.a.id,p_result_text:sim.text,p_result_file_path:null});if(r.error)throw r.error;
+ toast('Résultat soumis à l’administration.');await load();show('validation')}catch(e){b.disabled=false;toast('Envoi impossible : '+(e.message||e))}};
+/* Navigation et dialogues */
+$$('.nav').forEach(n=>n.onclick=()=>show(n.dataset.page));$$('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));$$('[data-print]').forEach(b=>b.onclick=()=>window.print());
+$('#burger').onclick=()=>menu(!$('#side').classList.contains('open'));$('#scrim').onclick=()=>menu(false);
+document.addEventListener('click',e=>{const s=e.target.closest('[data-sim]');if(s){show('sim');$('#simCase').value=s.dataset.sim;simCase();return}
+ const l=e.target.closest('[data-id]');if(l){e.preventDefault();const a=A.find(x=>x.id===l.dataset.id);if(!a)return;const r=R[a.id];
+ openM('Dossier '+sid(a),'<div class="dkv"><span>Analyse</span><span>'+esc(kind(a))+'</span><span>Client</span><span>'+esc(who(a))+'</span><span>Animal / espèce</span><span>'+esc(animal(a))+'</span><span>Reçu le</span><span>'+fmt(a.created_at)+'</span><span>Statut</span><span>'+esc(chip(a)[1])+'</span></div>'+(r?'<pre class="res">'+esc(r.result_text)+'</pre>':''))}});
+$$('[data-close]').forEach(b=>b.onclick=closeM);$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+$('#q').addEventListener('input',e=>{const q=e.target.value.toLowerCase();$$('#tbDash tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none');show('dashboard')});
+/* Connexion */
+let mode='login';
+function lmsg(m,ok){const e=$('#lmsg');e.textContent=m||'';e.classList.toggle('ok',!!ok)}
+function setMode(m){mode=m;const up=m==='signup';$('#tabIn').setAttribute('aria-pressed',!up);$('#tabUp').setAttribute('aria-pressed',up);
+ $$('#lform [data-only]').forEach(x=>x.hidden=!up);$('#lt').textContent=up?'Créer un compte':'Connexion au portail LIMS';
+ $('#lsub').textContent=up?'Créez votre compte de technicien de laboratoire. L’administration IVC l’active après vérification.':'Espace technicien du laboratoire. Utilisez le compte IVC auquel l’administration affecte les analyses.';
+ $('#lgo').textContent=up?'Créer mon compte':'Se connecter';$('#lpass').autocomplete=up?'new-password':'current-password';lmsg('')}
+$('#tabIn').onclick=()=>setMode('login');$('#tabUp').onclick=()=>setMode('signup');
+$('#lform').onsubmit=async e=>{e.preventDefault();if(!db){lmsg('Bibliothèque Supabase non chargée. Vérifiez la connexion internet.');return}
+ const em=$('#lmail').value.trim().toLowerCase(),pw=$('#lpass').value;lmsg('');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){lmsg('Saisissez une adresse e-mail valide.');return}
+ const b=$('#lgo');
+ if(mode==='signup'){const f=$('#lfirst').value.trim(),l=$('#llast').value.trim(),lic=$('#llic').value.trim();
+  if(!f||!l){lmsg('Le prénom et le nom sont requis.');return}if(pw.length<8){lmsg('Utilisez au moins 8 caractères pour le mot de passe.');return}if(!lic){lmsg('Le numéro de licence ou d’agrément est requis.');return}
+  b.disabled=true;b.textContent='Création du compte…';
+  const r=await db.auth.signUp({email:em,password:pw,options:{data:{full_name:(f+' '+l).trim(),name:(f+' '+l).trim(),requested_role:'technicien_labo',country:$('#lcountry').value,license_number:lic,organization_name:$('#lorg').value.trim()||null}}});
+  b.disabled=false;b.textContent='Créer mon compte';
+  if(r.error){lmsg(/already|registered|exists/i.test(r.error.message)?'Cette adresse e-mail est déjà utilisée.':r.error.message);return}
+  if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){lmsg('Cette adresse e-mail est déjà utilisée.');return}
+  $('#lpass').value='';
+  if(r.data.session){me=r.data.user;$('#login').hidden=true;load();toast('Compte créé. En attente de validation par l’administration IVC.');return}
+  setMode('login');lmsg('Compte créé. Confirmez votre adresse e-mail, puis connectez-vous. L’accès aux dossiers s’ouvre après validation par l’administration IVC.',true);return}
+ b.disabled=true;const r=await db.auth.signInWithPassword({email:em,password:pw});b.disabled=false;
+ if(r.error){lmsg(/invalid/i.test(r.error.message)?'Identifiants incorrects.':/confirm/i.test(r.error.message)?'Confirmez d’abord votre adresse e-mail.':r.error.message);return}
+ $('#lpass').value='';me=r.data.user;$('#login').hidden=true;load()};
+$('#logout').onclick=async()=>{clearInterval(window._pendT);window._pendT=null;window._wasPend=false;if(db)await db.auth.signOut();me=null;A=[];R={};$('#login').hidden=false;menu(false)};
+(async function boot(){if(!window.supabase||!window.supabase.createClient){lmsg('Bibliothèque Supabase non chargée. Vérifiez la connexion internet.');return}
+ db=window.supabase.createClient(CFG.url,CFG.key,{auth:{storageKey:'ivc-lab-auth',storage:(function(){try{return window.sessionStorage}catch(e){return undefined}})(),persistSession:true,autoRefreshToken:true}});
+ const s=await db.auth.getSession();if(s.data&&s.data.session){me=s.data.session.user;$('#login').hidden=true;load()}})();
+
+</script>
+</body></html>

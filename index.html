@@ -3121,6 +3121,12 @@ body:not(.ivc-view-active):has(.ivc-view:target:not(.is-open)){overflow:auto}
 body:has(.sh-sheet:not([hidden])) #ivc-support-widget,body:has(.lx-sh:not([hidden])) #ivc-support-widget{display:none!important}
 </style>
 <style id="ivc-lx-fix">#ivc-sec-lims{padding:0!important;margin:0!important;max-width:none!important;background:none!important}#ivc-sec-lims .lx{margin:0}</style>
+<style id="ivc-shop-sheet-lock">
+/* Fiche/panier de la boutique : seul le contenu de la fiche défile, jamais l'arrière-plan */
+#ivc-boutique:has(.sh-sheet:not([hidden])){overflow:hidden!important;-webkit-overflow-scrolling:auto!important;overscroll-behavior:none}
+#ivc-boutique .sh-sheet{overscroll-behavior:contain;touch-action:none}
+#ivc-boutique .sh-sheet .sh-pb{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+</style>
 </head>
 <body><div id="ivc-cartstate" aria-hidden="true"><input type="checkbox" class="ivc-cb" id="ivc-cb-1" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-2" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-3" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-4" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-5" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-6" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-7" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-8" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-9" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-10" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-11" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-12" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-13" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-14" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-15" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-16" tabindex="-1"><input type="checkbox" class="ivc-cb" id="ivc-cb-17" tabindex="-1"><input type="checkbox" id="ivc-cart-open" tabindex="-1"><input type="checkbox" id="ivc-checkout-open" tabindex="-1"></div>
 <div id="ivc-account-choice" hidden role="dialog" aria-modal="true" aria-labelledby="iac-title">
@@ -5836,7 +5842,7 @@ window.ivcOrders={key:K,list:rd,
  function now(){return Date.now()}
  function calm(){var n=now();return n-lastUser>2500&&n-lastNav>2500}
  function viewOpen(){return document.body.classList.contains('ivc-view-active')}
- ['touchstart','touchmove','pointerdown','mousedown','wheel','keydown','input'].forEach(function(e){addEventListener(e,function(){lastUser=now()},{passive:true,capture:true})});
+ ['touchstart','touchmove','touchend','pointerdown','mousedown','wheel','keydown','input'].forEach(function(e){addEventListener(e,function(){lastUser=now()},{passive:true,capture:true})});
  ['hashchange','popstate'].forEach(function(e){addEventListener(e,function(){lastNav=now()})});
  window.scrollTo=function(){lastNav=now();return _st.apply(window,arguments)};
  var _sv=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){lastNav=now();return _sv.apply(this,arguments)};
@@ -5847,10 +5853,18 @@ window.ivcOrders={key:K,list:rd,
  function setPos(k,y){if(k==='w')_st.call(window,{top:y,left:0,behavior:'instant'});else{var e=document.getElementById(k);if(e&&e.classList.contains('is-open'))e.scrollTop=y}}
  function save(){var n=now();if(n-saveT<400)return;saveT=n;try{sessionStorage.setItem(SK,JSON.stringify({h:location.hash,t:n,s:S}))}catch(e){}}
  function relevant(k){return k==='w'?!viewOpen()&&!document.body.classList.contains('ivc-menu-scroll-locked')&&!document.documentElement.classList.contains('ivc-menu-scroll-locked'):!!(document.getElementById(k)&&document.getElementById(k).classList.contains('is-open'))}
+ var P={};
  document.addEventListener('scroll',function(e){
-  var k=key(e.target);if(!k)return;var y=pos(k),st=S[k]||(S[k]=0);
-  if(y>5){if(T[k]){clearTimeout(T[k]);T[k]=null}if(!calm()){S[k]=y;save()}return}
-  if(S[k]>=200&&calm()&&relevant(k)&&!T[k]){
+  var k=key(e.target);if(!k)return;var y=pos(k),prev=P[k]==null?y:P[k];P[k]=y;
+  /* Saut involontaire = retour brutal en haut (>400 px d'un coup) sans geste ni navigation de l'utilisateur.
+     Un retour en haut progressif (doigt, élan, bouton) est volontaire : on le mémorise et on ne restaure rien. */
+  var jump=prev>=200&&y<=5&&prev-y>400&&calm();
+  if(!jump){
+   if(T[k]){clearTimeout(T[k]);T[k]=null}
+   S[k]=y;if(relevant(k))save();
+   return;
+  }
+  if(S[k]>=200&&relevant(k)&&!T[k]){
    var target=S[k];
    T[k]=setTimeout(function(){T[k]=null;if(pos(k)<=5&&calm()&&relevant(k))setPos(k,target)},1500);
   }
@@ -5998,6 +6012,17 @@ window.ivcOrders={key:K,list:rd,
   var n=0,w=setInterval(function(){n++;var D=db();if(D){clearInterval(w);refresh();try{D.auth.onAuthStateChange(function(){setTimeout(refresh,300)})}catch(e){}}else if(n>60)clearInterval(w)},500);
   setInterval(function(){if(!document.hidden)refresh()},30000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+})();
+</script>
+<script id="ivc-shop-sheet-lock-js">
+(function(){var V=document.getElementById('ivc-boutique');if(!V)return;var y0=0,sc=null;
+function scroller(t,sh){while(t&&t!==sh){if(t.nodeType===1){var o=getComputedStyle(t).overflowY;if((o==='auto'||o==='scroll')&&t.scrollHeight>t.clientHeight+1)return t}t=t.parentNode}return null}
+function inSheet(e){var sh=e.target.closest&&e.target.closest('.sh-sheet');return sh&&!sh.hidden?sh:null}
+V.addEventListener('touchstart',function(e){var sh=inSheet(e);if(!sh)return;y0=e.touches[0].clientY;sc=scroller(e.target,sh)},{passive:true});
+V.addEventListener('touchmove',function(e){var sh=inSheet(e);if(!sh||!e.cancelable)return;var dy=e.touches[0].clientY-y0;
+ if(!sc){e.preventDefault();return}
+ var top=sc.scrollTop<=0,bot=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1;
+ if((top&&dy>0)||(bot&&dy<0))e.preventDefault()},{passive:false});
 })();
 </script>
 </body></html>
